@@ -2,6 +2,11 @@
 
 Une partie par version : son texte devient celui de la release.
 
+## 0.2.1
+Le même contenu que la 0.2 (la scène « Le cabinet »), en **jeu complet**. La petite mise à jour 0.2 pouvait s'installer sans changer le jeu : la console lançait encore la 0.1.1.
+
+À installer par-dessus l'ancienne version, de préférence avec NounoursStore.
+
 ## 0.2
 La deuxième scène du prologue, « Le cabinet » : Hélène et Paul racontent la même histoire, avec deux fins. À toi de poser les questions.
 
