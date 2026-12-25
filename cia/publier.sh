@@ -1,6 +1,6 @@
 #!/bin/bash
 # Lancé par GitHub (.github/workflows/publier.yml). Choisit seul entre jeu complet et mise à jour :
-#   base-X.json présent pour la version X -> jeu complet ; sinon -> mise à jour depuis le dernier jeu complet.
+#   « maj_natives » à false dans paquet.json, ou base-X.json présent pour la version X -> jeu complet ; sinon -> mise à jour depuis le dernier jeu complet.
 set -euo pipefail; cd "$(dirname "$0")/.."
 stop(){ echo "::error::$1"; exit 1; }
 V=$(tr -d '[:space:]' < VERSION); E=${ESSAI:-}
@@ -17,7 +17,8 @@ fi
 find romfs -type f -exec touch {} +
 docker run --rm -v "$PWD":/j -w /j "$IMAGE" sh -c "make -j4 && chown -R $(id -u):$(id -g) build"
 [ -z "$(git status --porcelain romfs)" ] || stop "La compilation a modifié romfs/ : lance make sur ton ordinateur et ajoute romfs/ au commit."
-if [ -f "base-$V.json" ]; then G=base; F=build/$N-$V.cia; else G=maj; F=build/$N-$V-maj.cia; fi
+# « maj_natives » à false dans paquet.json : toujours le jeu complet. Sur la vraie 3DS, une petite mise à jour s'installe mais la console lance encore l'ancien jeu.
+if [ -f "base-$V.json" ] || python3 -c 'import json,sys; sys.exit(json.load(open("paquet.json")).get("maj_natives", True))'; then G=base; F=build/$N-$V.cia; else G=maj; F=build/$N-$V-maj.cia; fi
 cia/faire_cia.sh $G
 if [ $G = base ]; then git diff --exit-code "base-$V.json" || stop "base-$V.json ne correspond plus aux données du dépôt : refais « cia/faire_cia.sh base »."
 else

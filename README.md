@@ -27,8 +27,8 @@ Avec devkitARM (ou l'image Docker `devkitpro/devkitarm`) :
 1. Changer le numéro dans `VERSION` et ajouter une partie du même numéro dans `NOUVEAUTES.md`.
 2. Lancer `make` (et `make donnees` si des images, modèles ou sons ont changé), puis envoyer le tout sur `main`, `romfs/` compris.
 
-GitHub compile, crée une **petite mise à jour** et publie la release. NounoursStore la trouve ensuite toute seule.
-Si la mise à jour dépasse la moitié du jeu, GitHub s'arrête et le dit : lancer alors `cia/faire_cia.sh base` et ajouter `base-X.json` au dépôt, il publiera un **jeu complet**.
+GitHub compile, crée le **jeu complet** (`maj_natives` est à `false` dans `paquet.json` : sur la vraie 3DS, les petites mises à jour ne sont pas prises en compte) et publie la release. NounoursStore la trouve ensuite toute seule.
+Avec `maj_natives` à `true` : si la mise à jour dépasse la moitié du jeu, GitHub s'arrête et le dit : lancer alors `cia/faire_cia.sh base` et ajouter `base-X.json` au dépôt, il publiera un **jeu complet**.
 
 Pour essayer sans publier : onglet *Actions > Publier le jeu > Run workflow*, avec un numéro d'essai.
 
