@@ -1,0 +1,67 @@
+# PROLOGUE : Une journée ordinaire. Textes validés par DidiKaria, sauf les lignes marquées PROPOSITION.
+# [nom]                scène
+# Qui|humeur|texte     réplique (0 neutre, 1 colère, 2 inquiet, 3 sourire ; sans nom : narration)
+# ?scene|texte         réponse proposée au joueur
+# +variable=valeur     change une variable (+variable+1 ajoute 1)
+# si variable=valeur:  devant une ligne : seulement si la condition est vraie
+# @action              demande quelque chose au décor ou aux personnages
+# {mot|mot}            premier mot si le pronom d'Angel est « il », second si c'est « elle »
+
+[matin_ouverture]
+@tasse
+Elior|0|Le lit est à onze pas. J’ai compté.
+@reveil
+Angel|2|Je ne dormais pas. Je relisais.
+Elior|0|Les yeux fermés.
+Angel|0|Je relisais de mémoire.
+Elior|3|Tu as « Article 4 » imprimé sur la joue.
+@debout
+
+[manuscrit]
+|0|« Chapitre 12. » Le reste de la page est blanc.
+Angel|3|Il avance. Lentement. Il recule aussi, parfois.
+@vu_manuscrit
+
+[microscope]
+|0|Un microscope, sous sa housse. Elle n’a pas un grain de poussière.
+Angel|0|Ça, c’était avant.
+@vu_microscope
+
+# PROPOSITION : la raison d'attraper quelque chose sur l'étagère
+[etagere]
+|0|Le dossier du jour est rangé tout en haut.
+Elior|0|Il y a un tabouret.
+Angel|3|Il y a moi.
+@apprend_forme
+
+[etagere_trop_haut]
+|0|C’est trop haut pour cette forme. Appuie sur Y pour en changer.
+
+[etagere_prise]
+@prend_dossier
+|0|Angel prend le dossier sans même se hausser.
+Elior|0|Le tabouret se sent inutile.
+@vu_etagere
+
+[etagere_vide]
+|0|Des livres de droit, et un vase plus vieux que le droit.
+
+[porte_dossier]
+|0|Il manque le dossier du jour. Il est sur l’étagère du haut.
+
+[porte_choix]
+|0|C’est l’heure du rendez-vous.
+?porte_sortie|Partir au cabinet
+?porte_reste|Regarder encore un peu
+
+[porte_reste]
+Elior|0|Prends ton temps. Le café aussi.
+
+[porte_sortie]
+@a_la_porte
+Elior|0|Ton rendez-vous de neuf heures. Un client ?
+Angel|3|Un frère et une sœur. Lui, il a insisté trois fois au téléphone. Une voix charmante.
+Elior|1|Charmante.
+Angel|3|Tu viens avec moi ?
+Elior|0|J’avais déjà mon manteau.
+@sortir

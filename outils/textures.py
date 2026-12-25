@@ -1,0 +1,92 @@
+"""Textures de l'atlas : visages, bois, papier peint... Tout est dessiné de zéro."""
+from maillage import *
+from PIL import ImageFilter
+rnd=random.Random(1983)
+def bruit(base,amp,g=1,seed=0):
+    r=np.random.RandomState(seed); a=np.repeat(np.repeat(r.randint(-amp,amp+1,(64//g,64//g)),g,0),g,1)+base
+    return Image.fromarray(np.dstack([np.clip(a,0,255)]*3+[np.full_like(a,255)]).astype('uint8'),"RGBA")
+def D(im): return ImageDraw.Draw(im)
+case("blanc",Image.new("RGBA",(64,64),(255,)*4))
+im=bruit(238,5,1,1); d=D(im)                                    # parquet : 4 lames
+for j in range(4):
+    x=j*16; t=(0,-10,5,-16)[j]; d.rectangle((x,0,x+15,63),fill=(236+t,)*3+(255,))
+    for k in range(5): u=x+2+rnd.randint(0,11); y=rnd.randint(0,44); d.line((u,y,u+rnd.randint(-1,1),y+rnd.randint(8,19)),fill=(214+t,)*3+(255,))
+    d.line((x,0,x,63),fill=(150,)*3+(255,)); y=(14,46,30,60)[j]; d.line((x,y,x+15,y),fill=(150,)*3+(255,))
+case("parquet",im)
+im=bruit(244,3,1,2); d=D(im)                                    # papier peint : rayures et petites feuilles
+for x in range(0,64,16): d.rectangle((x,0,x+7,63),fill=(234,234,234,255))
+for x,y in((12,10),(28,42),(44,10),(60,42)):
+    d.ellipse((x-3,y-1,x,y+4),fill=(214,214,214,255)); d.ellipse((x,y-1,x+3,y+4),fill=(214,214,214,255)); d.line((x,y,x,y+8),fill=(206,206,206,255))
+case("papier",im)
+im=bruit(228,5,1,3); d=D(im)                                    # bois verni
+for i in range(13): y=rnd.randint(0,63); d.line((0,y,63,y+rnd.randint(-2,2)),fill=(206,)*3+(255,))
+case("bois",im)
+im=bruit(226,5,1,4); d=D(im); d.rectangle((3,3,60,60),outline=(150,)*3+(255,),width=2); d.rectangle((7,7,56,56),outline=(250,)*3+(255,)); case("panneau",im)
+im=bruit(236,6,1,5); d=D(im)
+for i in range(-64,64,6): d.line((i,63,i+63,0),fill=(222,)*3+(255,))
+case("tissu",im)
+im=bruit(240,4,1,6); d=D(im)
+for x in range(1,64,5): d.line((x,0,x+rnd.randint(-2,2),63),fill=(206,206,210,255))
+case("cheveux",im)
+im=Image.new("RGBA",(64,64),(58,34,34,255)); d=D(im); x=1       # dos de livres
+CL=[(150,34,48),(196,150,74),(70,50,96),(44,84,84),(206,190,164),(96,40,60),(56,66,104),(170,92,56)]
+while x<62:
+    w=rnd.randint(4,8); h=rnd.randint(0,12); c=rnd.choice(CL); d.rectangle((x,4+h,min(62,x+w-1),63),fill=c+(255,)); d.line((x,4+h,x,63),fill=tuple(int(v*.7) for v in c)+(255,))
+    d.line((x+1,10+h,x+w-2,10+h),fill=(226,196,120,255)); d.line((x+1,54,x+w-2,54),fill=(226,196,120,255)); x+=w
+case("livres",im)
+im=Image.new("RGBA",(64,64),(246,238,220,255)); d=D(im)         # page écrite / page presque blanche
+for y in range(8,60,5): d.line((7,y,rnd.randint(40,57),y),fill=(120,104,110,255))
+case("page",im)
+im=Image.new("RGBA",(64,64),(248,241,226,255)); d=D(im); d.line((18,9,45,9),fill=(90,70,84,255),width=2); case("page12",im)
+def halo(p): 
+    yy,xx=np.mgrid[0:64,0:64]; r=np.hypot(xx-31.5,yy-31.5)/31.5; a=(255*np.clip(1-r,0,1)**p).astype('uint8'); f=np.full((64,64),255,'uint8'); return Image.fromarray(np.dstack([f,f,f,a]),"RGBA")
+case("halo",halo(1.3)); im=Image.new("RGBA",(256,256),(255,255,255,0)); D(im).ellipse((40,40,215,215),fill=(255,)*4); case("rond",im)
+im=Image.new("RGBA",(256,256),(255,255,255,0)); d=D(im); d.ellipse((10,10,245,245),outline=(255,)*4,width=9); d.ellipse((36,36,219,219),outline=(255,255,255,150),width=4)
+for i in range(12): a=i*math.pi/6; d.line((128+92*math.sin(a),128+92*math.cos(a),128+112*math.sin(a),128+112*math.cos(a)),fill=(255,)*4,width=5)
+P=[(128+92*math.sin(k*2*math.pi/6),128+92*math.cos(k*2*math.pi/6)) for k in range(6)]; d.line([P[0],P[2],P[4],P[0]],fill=(255,255,255,210),width=4); d.line([P[1],P[3],P[5],P[1]],fill=(255,255,255,210),width=4); case("cercle",im)
+im=Image.new("RGBA",(256,256)); d=D(im)                         # matin sur les toits
+for y in range(256): k=y/255; d.line((0,y,255,y),fill=tuple(int(a+(b-a)*k) for a,b in zip((150,186,224),(255,222,170)))+(255,))
+x=0
+while x<256: w=rnd.randint(26,52); h=rnd.randint(150,205); d.rectangle((x,h,x+w,255),fill=(196,140,132,255)); d.polygon([(x-4,h),(x+w/2,h-20),(x+w+4,h)],fill=(160,96,104,255)); d.rectangle((x+w*.6,h-26,x+w*.6+7,h),fill=(150,92,96,255)); x+=w
+for i in range(26): X,Y=rnd.randint(0,250),rnd.randint(212,250); d.rectangle((X,Y,X+5,Y+8),fill=(255,236,190,255))
+case("dehors",im)
+im=bruit(236,3,1,9); d=D(im)
+for a in(0,32): 
+    for b in(0,32): d.rectangle((a,b,a+31,b+31),outline=(196,)*3+(255,)); d.rectangle((a+2,b+2,a+29,b+5),fill=(252,)*3+(255,))
+case("faience",im)
+im=Image.new("RGBA",(256,256),(150,34,50,255)); d=D(im); d.rectangle((14,14,241,241),outline=(226,178,96,255),width=8); d.rectangle((34,34,221,221),outline=(104,20,40,255),width=5)
+d.polygon([(128,62),(194,128),(128,194),(62,128)],outline=(226,178,96,255),width=6); d.ellipse((100,100,156,156),fill=(104,20,40,255),outline=(226,178,96,255),width=5); case("tapis",im)
+im=Image.new("RGBA",(256,256),(250,244,232,255)); d=D(im); d.ellipse((8,8,247,247),fill=(250,244,232,255),outline=(90,50,54,255),width=12)
+for i in range(12): a=i*math.pi/6; d.line((128+88*math.sin(a),128-88*math.cos(a),128+104*math.sin(a),128-104*math.cos(a)),fill=(70,40,48,255),width=8 if i%3==0 else 4)
+d.line((128,128,128-52,128-22),fill=(60,30,40,255),width=11); d.line((128,128,128+66,128+38),fill=(60,30,40,255),width=7); case("horloge",im)      # 8 h 20
+# ------------------------------------------------ visages (dessinés en 256, réduits en 64)
+PEAU=(255,224,208,255)
+def visage(yeux,sourcil,frange,lunettes=False,mark2=False,cils=False,ferme=False,sourire=True,joues=False):
+    im=Image.new("RGBA",(256,256),PEAU); d=D(im); d.rectangle((0,0,255,30),fill=frange+(255,))
+    if joues:
+        for x in(44,212): d.ellipse((x-22,176,x+22,196),fill=(252,200,190,255))
+    for k,s in((0,-1),(1,1)):
+        c=128+s*56; iris=yeux[k]; som=tuple(int(v*.42) for v in iris); cla=tuple(min(255,int(v*1.15+40)) for v in iris)
+        if ferme:
+            d.arc((c-34,126,c+34,170),18,162,fill=(66,30,42,255),width=9)
+            if cils: d.line((c+s*28,160,c+s*40,168),fill=(66,30,42,255),width=6)
+        else:
+            d.ellipse((c-34,104,c+34,178),fill=(255,252,250,255)); d.ellipse((c-24,104,c+24,176),fill=som+(255,)); d.ellipse((c-20,122,c+20,174),fill=iris+(255,)); d.ellipse((c-14,146,c+14,172),fill=cla+(255,))
+            d.ellipse((c-10,126,c+10,154),fill=(34,12,20,255)); d.ellipse((c-17,110,c-2,128),fill=(255,)*4); d.ellipse((c+5,156,c+13,164),fill=(255,255,255,220))
+            if mark2 and s>0:             # œil gauche Mark 2, dissimulé : même couleur, un anneau fin et un point de lumière
+                d.ellipse((c-21,118,c+21,172),outline=(255,236,196,255),width=3); d.ellipse((c-5,140,c+5,150),fill=(240,253,255,255))
+            d.arc((c-37,98,c+37,176),196,344,fill=(48,20,32,255),width=11)
+            if cils: d.line((c+s*32,116,c+s*46,104),fill=(48,20,32,255),width=7); d.line((c+s*34,126,c+s*46,120),fill=(48,20,32,255),width=5)
+        d.line((c-s*22,82,c+s*8,74,c+s*32,82),fill=sourcil+(255,),width=8,joint="curve")
+        if lunettes: d.rounded_rectangle((c-46,92,c+46,186),16,outline=(66,58,78,255),width=6)
+    if lunettes: d.line((118,128,138,128),fill=(66,58,78,255),width=6)
+    d.line((130,190,126,197),fill=(226,168,152,255),width=5)
+    if sourire: d.arc((106,196,150,222),25,155,fill=(164,72,76,255),width=6)
+    else: d.line((112,216,144,215),fill=(150,74,74,255),width=6)
+    return im
+RC=(196,36,52); ORANGE=((246,140,30),)*2; ROUGE_Y=((224,30,30),)*2; ELI=((242,212,40),(60,190,96))
+for f in(0,1):
+    x="_f" if f else ""
+    case("v_angel_f"+x,visage(ORANGE,(150,28,46),RC,True,True,True,f,True,True)); case("v_angel_m"+x,visage(ROUGE_Y,(130,20,40),RC,True,True,False,f,False))
+    case("v_elior"+x,visage(ELI,(104,118,108),(132,146,136),ferme=f))
+atlas.save(R+"/gfx/atlas.png")

@@ -1,0 +1,10 @@
+# Produits par la compilation et par « make donnees »
+build*/
+romfs/*.raw
+romfs/*.bin
+romfs/*.t3x
+romfs/*.bcfnt
+romfs/*.shbin
+romfs/lieux/*.bin
+__pycache__/
+.DS_Store

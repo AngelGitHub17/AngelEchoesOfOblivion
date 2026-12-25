@@ -1,0 +1,29 @@
+# Appartement d'Angel et Elior. Écrit par outils/appartement.py
+nom Chez Angel et Elior
+taille 9.00 7.00
+mur 1.15 1.95 3.05 2.72
+mur 0.05 3.30 0.78 4.75
+mur 0.94 3.78 1.42 4.26
+mur 1.86 1.18 2.34 1.66
+mur 3.95 0.00 5.35 0.42
+mur 5.75 0.02 6.85 0.52
+mur 8.34 2.55 8.99 5.15
+mur 4.78 3.23 5.62 4.07
+mur 4.21 3.41 4.69 3.89
+mur 5.71 3.41 6.19 3.89
+mur 8.55 0.00 9.00 0.66
+mur 0.00 5.70 0.64 6.20
+# objet nom x z rayon regard_x regard_z texte affiché
+objet manuscrit 1.05 4.75 0.95 0.40 4.05 Le manuscrit
+objet etagere 4.65 0.95 0.80 4.65 0.10 L'étagère haute
+objet microscope 6.25 1.05 0.70 6.25 0.20 Sous la housse
+objet porte 7.90 0.75 0.75 7.90 0.00 La porte
+# plan nom x0 x1 (zone du joueur) caméra x y z, cible x y z, angle
+plan bureau -1 3.5 2.60 2.55 7.90 2.05 0.95 1.70 38
+plan centre 3.5 6.2 5.00 2.75 8.60 5.00 0.95 1.80 38
+plan entree 6.2 10 7.00 2.50 7.90 7.35 1.05 1.40 38
+# point nom x z angle
+point reveil 3.35 1.70 0.5
+point elior 3.60 3.05 -2.4
+point porte_angel 7.55 1.35 3.14
+point porte_elior 6.75 1.75 1.9
