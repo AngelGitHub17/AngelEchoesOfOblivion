@@ -1,0 +1,47 @@
+# À chaque changement envoyé sur main : compile le jeu. Si VERSION porte un numéro jamais publié, crée la release,
+# que NounoursStore trouve ensuite toute seule. Tout le travail est dans cia/publier.sh.
+name: Publier le jeu
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      essai:
+        description: "Numéro d'essai (ex. 0.1.9) : fabrique le paquet sans rien publier"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: publier
+jobs:
+  jeu:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      IMAGE: devkitpro/devkitarm@sha256:116afba8df8453961de2936ffab20dd441edf4d682856c1ec8b0e53d7ed0bbf5
+      MAKEROM_COMMIT: d52c2b0e788c2d085763d7c5dcc4b2edd9ffb7d8
+      BANNERTOOL_COMMIT: 51dac927a4c43de769900d91fd3cb6142295263f
+      OUTILS: ${{ github.workspace }}/../outils3ds
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Vérifier les textes
+        run: |
+          python3 -m venv /tmp/py && /tmp/py/bin/pip install --quiet pillow==12.0.0 fonttools==4.60.1
+          /tmp/py/bin/python outils/verifie_textes.py
+      - name: Préparer makerom et bannertool
+        run: cia/outils.sh
+      - name: Fabriquer, puis publier si la version est nouvelle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ESSAI: ${{ inputs.essai }}
+        run: cia/publier.sh
+      - name: Garder les fichiers de l'essai
+        if: inputs.essai != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: essai
+          path: build/AngelEchoesOfOblivion-*

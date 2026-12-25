@@ -22,10 +22,13 @@ Avec devkitARM (ou l'image Docker `devkitpro/devkitarm`) :
 
 ## Publier une version
 
-NounoursStore trouve les releases de ce dépôt toute seule. Le numéro se change à un seul endroit : le fichier `VERSION`.
+1. Changer le numéro dans `VERSION` et ajouter une partie du même numéro dans `NOUVEAUTES.md`.
+2. Lancer `make` (et `make donnees` si des images, modèles ou sons ont changé), puis envoyer le tout sur `main`, `romfs/` compris.
 
-- **Petite mise à jour (le cas normal)** : changer `VERSION`, `make`, puis `cia/faire_cia.sh maj`. Publier la release `vX` avec le fichier `-maj.cia`, sans changer son nom.
-- **Nouveau jeu complet**, si la mise à jour dépasse la moitié du jeu : `cia/faire_cia.sh base`, publier le `.cia` et garder `base-X.json` dans le dépôt.
+GitHub compile, crée une **petite mise à jour** et publie la release. NounoursStore la trouve ensuite toute seule.
+Si la mise à jour dépasse la moitié du jeu, GitHub s'arrête et le dit : lancer alors `cia/faire_cia.sh base` et ajouter `base-X.json` au dépôt, il publiera un **jeu complet**.
+
+Pour essayer sans publier : onglet *Actions > Publier le jeu > Run workflow*, avec un numéro d'essai.
 
 Ne jamais changer l'`UniqueId` de `cia/jeu.rsf`. Dans le code, ouvrir les fichiers avec `ouvre()`, `lire()` ou `chemin()`, jamais avec `romfs:/`.
 Outils et méthode : `paquet3ds.py` et `source/maj.h` viennent de NounoursStore.
