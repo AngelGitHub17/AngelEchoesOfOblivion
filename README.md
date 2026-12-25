@@ -2,14 +2,16 @@
 
 JRPG au tour par tour pour Nintendo 3DS. **Jeu, univers et personnages : DidiKaria.**
 
-Version 0.1.1 : la première scène du prologue, « Le matin ». Se déplacer, regarder, changer de forme, lire les dialogues.
+Version 0.2 : les deux premières scènes du prologue, « Le matin » et « Le cabinet ». Se déplacer, regarder, changer de forme, interroger, tenir un journal, sauvegarder.
 
 | Touche | Action |
 | --- | --- |
 | Pad circulaire ou croix | Se déplacer, choisir |
 | A, ou le bouton tactile | Regarder, continuer |
 | Y, ou le bouton tactile | Changer de forme, une fois appris |
-| START | Pause : pronom d'Angel, vitesse du texte |
+| X, ou le bouton tactile | Journal, au cabinet |
+| L et R, ou l'écran tactile | Zoomer et déplacer la photographie |
+| START | Pause : sauvegarder, pronom d'Angel, vitesse du texte, retour au titre |
 | START + SELECT | Quitter |
 
 ## Compiler
@@ -36,6 +38,7 @@ Outils et méthode : `paquet3ds.py` et `source/maj.h` viennent de NounoursStore.
 ## Où se trouve quoi
 
 - `romfs/textes/` : tous les dialogues, modifiables sans toucher au code
+- `romfs/textes/journal.txt` : les notes du journal ; `photo.txt` : les légendes de la photographie
 - `romfs/lieux/` : murs, objets et caméras de chaque lieu
 - `outils/` : fabrication des modèles, textures, musiques et portraits
 - `source/` : le moteur, un fichier par rôle, issu d'*Angel and the Freezing Memory*

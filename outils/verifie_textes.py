@@ -8,6 +8,7 @@ try:
 except ImportError: car=None
 code="".join(open(f).read() for f in glob.glob(R+"/source/*.[ch]"))
 code+="".join('"%s"'%l.split()[1] for f in glob.glob(R+"/romfs/lieux/*.txt") for l in open(f) if l.startswith("objet "))
+lieux="".join(open(f).read() for f in glob.glob(R+"/romfs/lieux/*.txt"))
 def mal(*a):
     global err; err+=1; print("ERREUR",*a)
 def lignes(t,l):
@@ -16,7 +17,18 @@ def lignes(t,l):
         if c and fo.getlength(c+" "+m)>l: n+=1; c=m
         else: c=(c+" "+m).strip()
     return n
+for f in ("journal","photo"):                          # une donnée par ligne, pas de scènes
+    for i,l in enumerate(open(R+"/romfs/textes/%s.txt"%f).read().split("\n"),1):
+        if not l or l[0]=="#": continue
+        t=l.split("|"); u=t[-1]
+        if len(t)!=(3 if f=="journal" else 2): mal(f,i,"ligne mal écrite",l)
+        petite=ImageFont.truetype(R+"/gfx/pixel.ttf",15 if f=="journal" else 19); grand=fo; fo=petite
+        if lignes(u,286 if f=="journal" else 350)>(3 if f=="journal" else 1): mal(f,i,"trop long",u)
+        fo=grand
+        if car and any(ord(c) not in car for c in l): mal(f,i,"lettre absente de la police")
+codeq=" ".join('"q_%s_%s"'%(a,b) for a in("helene","paul") for b in("adresse","mere","preuve")); code+=codeq
 for f in glob.glob(R+"/romfs/textes/*.txt"):
+    if os.path.basename(f) in("journal.txt","photo.txt"): continue
     s=open(f).read(); sc=re.findall(r"^\[(\w+)\]",s,re.M)
     for x in set(sc):
         if sc.count(x)>1: mal("scène en double",x)
@@ -24,6 +36,9 @@ for f in glob.glob(R+"/romfs/textes/*.txt"):
     for i,l in enumerate(s.split("\n"),1):
         if not l or l[0] in "#[": continue
         if l.startswith("si "): l=l.split(":",1)[1].strip()
+        if l.startswith("@plan "):
+            if '"%s"'%l[6:] not in code and "plan %s "%l[6:] not in lieux: mal(i,"plan inconnu",l)
+            continue
         if l[0]=="@":
             if '"%s"'%l[1:] not in code: mal(i,"action inconnue",l)
             continue

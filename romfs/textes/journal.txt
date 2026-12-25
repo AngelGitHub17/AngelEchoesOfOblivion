@@ -1,0 +1,8 @@
+# Le journal d'Angel. variable|titre|texte : la note apparaît quand la variable vaut 1. PROPOSITION : formulation des notes.
+note_affaire|Hélène et Paul Marchal|Frère et sœur. Le même souvenir d’enfance, mais pas la même fin. Ils veulent savoir lequel se trompe.
+note_affaire|La boulangerie|Hélène l’a vue brûler quand elle avait neuf ans. Paul y a acheté du pain mardi.
+note_adresse|L’adresse|Le 12, rue des Tilleuls. Là-dessus, ils sont d’accord.
+note_mere|Leur mère|Hélène : elle n’a plus jamais fait de pain. Paul : elle a pris sa retraite l’an dernier.
+note_cicatrice|La cicatrice|Hélène s’en souvient. Le bras de Paul est lisse.
+note_photo|La photographie|L’été dernier, devant la boutique. Hélène est dessus. Elle dit qu’elle n’y était pas.
+note_archives|Les archives de la ville|Rue des Tilleuls, il y a le 10 et il y a le 14. Entre les deux, un mur.

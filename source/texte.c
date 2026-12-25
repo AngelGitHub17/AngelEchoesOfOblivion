@@ -4,6 +4,8 @@ static struct{char n[24];int v;}vars[128];static int nv;
 int var(const char*n){for(int i=0;i<nv;i++)if(!strcmp(vars[i].n,n))return vars[i].v;return 0;}
 void varMet(const char*n,int v){for(int i=0;i<nv;i++)if(!strcmp(vars[i].n,n)){vars[i].v=v;return;}if(nv<128){snprintf(vars[nv].n,24,"%s",n);vars[nv++].v=v;}else J("VARIABLES pleines");}
 void varsVide(void){nv=0;}
+int varsNb(void){return nv;}
+const char*varNom(int i){return vars[i].n;}
 Dialogue D;float vitesseTexte=42;Ancien anciens[4];int nAnciens;void(*actionTexte)(const char*);
 static char*textes;static const char*lit;static void(*finD)(void);
 void textesLit(const char*n){free(textes);textes=lire(n,NULL,false);}

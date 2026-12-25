@@ -2,5 +2,15 @@
 
 Une partie par version : son texte devient celui de la release.
 
+## 0.2
+La deuxième scène du prologue, « Le cabinet » : Hélène et Paul racontent la même histoire, avec deux fins. À toi de poser les questions.
+
+- Une conversation où tu choisis à qui parler et quoi demander
+- La photographie de Paul, à regarder de près sur l'écran tactile
+- Le journal d'Angel (touche X), qui garde ce que tu as appris
+- Trois parties, enregistrées toutes seules pendant le jeu ou depuis le menu Pause
+
+Petite mise à jour : il faut avoir installé le jeu complet 0.1.1.
+
 ## 0.1.1
 Jeu complet, à installer une fois. Le contenu est celui de la 0.1 (scène « Le matin »), mais les prochaines versions arriveront en petites mises à jour par NounoursStore.

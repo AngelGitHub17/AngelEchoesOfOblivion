@@ -61,8 +61,9 @@ for i in range(12): a=i*math.pi/6; d.line((128+88*math.sin(a),128-88*math.cos(a)
 d.line((128,128,128-52,128-22),fill=(60,30,40,255),width=11); d.line((128,128,128+66,128+38),fill=(60,30,40,255),width=7); case("horloge",im)      # 8 h 20
 # ------------------------------------------------ visages (dessinés en 256, réduits en 64)
 PEAU=(255,224,208,255)
-def visage(yeux,sourcil,frange,lunettes=False,mark2=False,cils=False,ferme=False,sourire=True,joues=False):
+def visage(yeux,sourcil,frange,barbe=None,lunettes=False,mark2=False,cils=False,ferme=False,sourire=True,joues=False):
     im=Image.new("RGBA",(256,256),PEAU); d=D(im); d.rectangle((0,0,255,30),fill=frange+(255,))
+    if barbe: d.polygon([(0,150),(26,176),(70,200),(108,190),(148,190),(186,200),(230,176),(255,150),(255,255),(0,255)],fill=barbe+(255,)); d.rounded_rectangle((104,200,152,232),12,fill=(226,176,158,255))
     if joues:
         for x in(44,212): d.ellipse((x-22,176,x+22,196),fill=(252,200,190,255))
     for k,s in((0,-1),(1,1)):
@@ -87,6 +88,15 @@ def visage(yeux,sourcil,frange,lunettes=False,mark2=False,cils=False,ferme=False
 RC=(196,36,52); ORANGE=((246,140,30),)*2; ROUGE_Y=((224,30,30),)*2; ELI=((242,212,40),(60,190,96))
 for f in(0,1):
     x="_f" if f else ""
-    case("v_angel_f"+x,visage(ORANGE,(150,28,46),RC,True,True,True,f,True,True)); case("v_angel_m"+x,visage(ROUGE_Y,(130,20,40),RC,True,True,False,f,False))
+    case("v_angel_f"+x,visage(ORANGE,(150,28,46),RC,None,True,True,True,f,True,True)); case("v_angel_m"+x,visage(ROUGE_Y,(130,20,40),RC,None,True,True,False,f,False))
     case("v_elior"+x,visage(ELI,(104,118,108),(132,146,136),ferme=f))
+# --- version 0.2 (toujours ajouter à la fin : les cases déjà utilisées ne doivent pas bouger)
+BRUN=((112,74,42),)*2; VERT=((86,120,78),)*2; CH=(110,68,44)
+for f in(0,1):
+    x="_f" if f else ""
+    case("v_helene"+x,visage(VERT,(84,50,34),CH,cils=True,ferme=f,sourire=False,joues=True)); case("v_paul"+x,visage(BRUN,(76,46,32),CH,barbe=(118,74,50),ferme=f,sourire=False)); case("v_mere"+x,visage(VERT,(150,140,136),(188,182,180),cils=True,ferme=f,joues=True))
+im=Image.new("RGBA",(256,256),(247,240,224,255)); d=D(im); d.rectangle((14,14,241,241),outline=(190,140,80,255),width=6)      # diplôme
+d.line((60,60,196,60),fill=(90,40,50,255),width=9)
+for y in range(92,176,16): d.line((46,y,210,y),fill=(150,134,130,255),width=4)
+d.ellipse((168,176,212,220),fill=(176,36,52,255)); d.line((52,204,120,196),fill=(60,50,90,255),width=4); case("diplome",im)
 atlas.save(R+"/gfx/atlas.png")

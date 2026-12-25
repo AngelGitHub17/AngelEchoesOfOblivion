@@ -1,0 +1,8 @@
+# Ce qu'on lit en agrandissant la photo : x y rayon|texte (en points de l'image, 768 x 512). PROPOSITION.
+380 95 90|« Boulangerie Marchal ». Enseigne bien tenue.
+480 156 45|Le numéro 12.
+265 290 80|Hélène. Elle porte la même robe qu’aujourd’hui.
+380 290 60|Leur mère tient ses deux enfants par la main.
+505 290 85|Paul. Ses manches sont longues, en plein été.
+110 250 110|Les vitrines sont pleines de pains.
+660 250 110|Les vitrines sont pleines de pains.

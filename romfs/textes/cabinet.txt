@@ -1,0 +1,75 @@
+# PROLOGUE, scène 2 : Le cabinet. Textes validés par DidiKaria. Même écriture que prologue.txt.
+# @plan nom : cadre la réplique suivante autrement que sur celui qui parle.
+
+[cabinet_ouverture]
+@plan general
+|0|Hélène et Paul Marchal, la quarantaine, assis côte à côte. Ils se tiennent la main. Ce ne sont pas des gens fâchés.
+Hélène|0|On ne veut pas se faire un procès. On veut savoir lequel de nous deux est fou.
+Angel|0|Commencez par le début.
+Hélène|2|La boulangerie de maman a brûlé quand j’avais neuf ans. J’ai vu la fumée depuis l’école.
+Paul|0|J’y ai acheté du pain mardi.
+@plan general
+|0|Silence.
+Paul|2|Je l’ai encore. Le pain. Je n’ose pas le jeter.
++note_affaire=1
+
+[q_helene_adresse]
+Angel|0|L’adresse ?
+Hélène|0|Le 12, rue des Tilleuls.
++q_helene_adresse=1
+si q_paul_adresse=1: +note_adresse=1
+
+[q_paul_adresse]
+Angel|0|L’adresse ?
+Paul|0|Le 12, rue des Tilleuls.
++q_paul_adresse=1
+si q_helene_adresse=1: +note_adresse=1
+
+[q_helene_mere]
+Angel|0|Votre mère ?
+Hélène|2|Elle n’a plus jamais fait de pain.
++q_helene_mere=1
+si q_paul_mere=1: +note_mere=1
+
+[q_paul_mere]
+Angel|0|Votre mère ?
+Paul|3|Elle a pris sa retraite l’an dernier.
++q_paul_mere=1
+si q_helene_mere=1: +note_mere=1
+
+[q_helene_preuve]
+Angel|0|Une preuve ?
+Hélène|0|La cicatrice de Paul. Il est entré la chercher.
++q_helene_preuve=1
+
+[q_paul_preuve]
+Angel|0|Une preuve ?
+Paul|0|Quelle cicatrice ?
+@manche
+@plan bras
+|0|Paul remonte sa manche. Le bras est lisse.
+@lache
+@plan general
+|0|Hélène lâche sa main.
++q_paul_preuve=1
++note_cicatrice=1
+@sort_photo
+Paul|2|J’ai une photo. Maman, Hélène et moi, devant la boutique. L’été dernier.
+
+[cabinet_photo]
++note_photo=1
+Hélène|2|C’est moi. C’est ma robe. Je n’ai jamais été là.
+@telephone
+@plan angel
+|0|Angel appelle les archives de la ville. Une voix de femme, calme.
+@plan angel
+L’archiviste|0|Rue des Tilleuls. J’ai le 10. J’ai le 14.
+Angel|0|Et entre les deux ?
+@plan angel
+L’archiviste|0|Entre les deux, maître, j’ai un mur.
++note_archives=1
+@clients_sortis
+@plan fin
+Elior|0|L’un des deux ment.
+@plan fin
+Angel|2|Non. C’est bien ça qui m’ennuie.

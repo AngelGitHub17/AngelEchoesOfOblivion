@@ -69,3 +69,32 @@ t=T_(.14); sfx("s_pas",filtre(rng.randn(len(t)),.16+0*t)*np.exp(-t*34)+.8*np.sin
 t=T_(1.4); sfx("s_forme",sum(np.sin(2*np.pi*f(n)*t)*np.exp(-np.maximum(0,t-i*.07)*3.4)*(t>i*.07) for i,n in enumerate((65,69,72,77,81,84,89)))+filtre(rng.randn(len(t)),.05+.3*t/1.4)*np.sin(np.pi*t/1.4)*.9,.6)
 t=T_(.3); sfx("s_tasse",sum(a*np.sin(2*np.pi*h*t)*np.exp(-t*d) for h,a,d in((2350,.7,22),(3720,.5,30),(5200,.25,40)))+np.sin(2*np.pi*180*t)*np.exp(-t*50),.5)
 t=T_(.7); sfx("s_porte",np.sin(2*np.pi*(95*t-40*t*t))*np.exp(-t*14)+filtre(rng.randn(len(t)),.2+0*t)*np.exp(-t*20)+.35*np.sin(2*np.pi*(420*t+140*t*t))*np.exp(-((t-.35)/.12)**2)*np.sin(2*np.pi*31*t),.7)
+# --- version 0.2. Toujours ajouter à la fin : l'ordre des tirages au hasard fixe les fichiers déjà publiés.
+PAS=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767]
+def vers_ima(nom):
+    """musique 4 fois plus petite : IMA ADPCM, un octet = 4 bits à gauche + 4 bits à droite. Le .raw est retiré."""
+    import os
+    p=f"{R}/romfs/{nom}.raw"; a=np.fromfile(p,"<i2").reshape(-1,2); out=np.zeros(len(a),np.uint8)
+    for c in(0,1):
+        pr=ix=0; L=[]
+        for x in a[:,c].tolist():
+            s=PAS[ix]; d=x-pr; n=0
+            if d<0: n=8; d=-d
+            if d>=s: n|=4; d-=s
+            if d>=s>>1: n|=2; d-=s>>1
+            if d>=s>>2: n|=1
+            e=s>>3
+            if n&1: e+=s>>2
+            if n&2: e+=s>>1
+            if n&4: e+=s
+            pr=max(-32768,min(32767,pr-e if n&8 else pr+e)); ix=max(0,min(88,ix+(-1,-1,-1,-1,2,4,6,8)[n&7])); L.append(n)
+        out|=np.array(L,np.uint8)<<(4*c)
+    out.tofile(f"{R}/romfs/{nom}.ima"); os.remove(p)
+# « Lequel de nous deux » : ré mineur, piano et cordes graves, une question qui ne se résout jamais
+Q1=[(38,[57,62,65]),(38,[57,60,65]),(34,[58,62,65]),(33,[57,61,64]),(43,[58,62,67]),(41,[57,60,65]),(40,[55,58,62]),(33,[55,61,64])]
+Q2=[(34,[58,62,65]),(36,[58,60,64]),(41,[57,60,65]),(38,[57,62,65]),(43,[58,62,65]),(40,[58,60,67]),(45,[57,62,64]),(45,[55,61,64])]
+O1=[(0,1),(69,.5),(70,.5),(69,2),(0,1),(65,.5),(67,.5),(65,2),(0,1),(62,.5),(65,.5),(70,2),(69,3),(0,1),(0,1),(70,.5),(72,.5),(70,2),(0,1),(69,.5),(70,.5),(69,2),(67,1.5),(65,.5),(64,2),(61,3),(0,1)]
+O2=[(74,1.5),(72,.5),(70,2),(72,1.5),(70,.5),(67,2),(69,1.5),(67,.5),(65,2),(69,3),(0,1),(70,1),(69,1),(67,2),(72,1),(70,1),(67,2),(69,1.5),(65,.5),(62,2),(64,3),(0,1)]
+morceau("affaire",72,Q1+Q2,O1+O2,lambda b,ac:[(0,b),(1.5,ac[0]),(2,ac[1]),(2.5,ac[2]),(3.5,ac[1])],4); vers_ima("affaire")
+t=T_(1.9); sfx("s_tel",sum(np.where((t>i*.16)&(t<i*.16+.09),np.sin(2*np.pi*fa*t)+np.sin(2*np.pi*fb*t),0)*.35 for i,(fa,fb) in enumerate(((697,1209),(770,1336),(852,1477),(697,1336),(941,1336))))+np.where(t>1.05,np.sin(2*np.pi*440*t),0)*.5*np.clip((t-1.05)*30,0,1)*np.clip((1.85-t)*30,0,1),.4)
+

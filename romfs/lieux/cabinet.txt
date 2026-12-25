@@ -1,0 +1,24 @@
+# Le cabinet d'Angel. Écrit par outils/cabinet.py
+nom Le cabinet
+taille 7.00 6.00
+mur 2.55 1.85 3.45 4.05
+mur 1.76 2.71 2.24 3.19
+mur 4.38 2.28 4.86 2.76
+mur 4.38 3.06 4.86 3.54
+mur 6.38 4.36 6.86 4.84
+mur 0.00 3.60 0.40 5.35
+mur 0.00 0.20 0.40 1.50
+mur 6.40 1.55 7.00 2.95
+mur 4.60 0.00 5.10 0.66
+# plan nom x0 x1, caméra x y z, cible x y z, angle : choisis par le nom de celui qui parle
+plan general -1 10 3.45 2.35 8.10 3.40 0.82 2.60 38
+plan angel -1 10 4.15 1.62 5.05 1.88 0.84 2.40 40
+plan helene -1 10 2.95 1.55 4.85 4.72 0.80 2.70 36
+plan paul -1 10 3.05 1.60 5.25 4.75 0.80 3.05 34
+plan bras -1 10 3.15 1.75 5.00 4.45 0.60 3.10 32
+plan elior -1 10 3.55 1.75 4.60 1.35 1.00 1.90 36
+point angel 1.98 2.95 1.571
+point helene 4.64 2.52 -1.571
+point paul 4.64 3.30 -1.571
+point elior 1.85 1.20 1.00
+porte 5.45
