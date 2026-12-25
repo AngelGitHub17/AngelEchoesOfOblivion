@@ -1,0 +1,79 @@
+# PROLOGUE, scène 3 : Rue des Tilleuls. Témoignages validés par DidiKaria ; les questions d'Angel, la marchande et les liaisons sont une PROPOSITION.
+# @plan nom : cadre fixe (lieux/rue.txt) ; @plan libre : retour à la caméra du jeu.
+
+[rue_arrivee]
+@plan arrivee
+|0|Une rue ordinaire, un jour de marché. Une cloche de vélo.
+@plan mur
+|0|Entre le 10 et le 14 : un mur de briques.
+@plan libre
+Elior|0|Donc, pas de 12.
+Angel|0|Donc, on demande aux voisins.
+
+[fleuriste]
+Angel|0|Il y a eu une boulangerie, ici ?
+Le fleuriste|0|Une boulangerie ? Jamais.
+@farine
+|0|Il a de la farine sur sa manche. Il ne sait pas d’où elle vient.
++t_fleuriste=1
+
+[fille]
+La petite fille|0|On saute toujours deux fois devant le mur. C’est la règle.
++t_fille=1
+?fille_pourquoi|Demander pourquoi
+?fille_fin|La laisser sauter
+
+[fille_pourquoi]
+Angel|0|Pourquoi deux fois ?
+La petite fille|1|À cause de la marche.
+|0|Il n’y a pas de marche.
++note_marche=1
+
+[fille_fin]
+La petite fille|0|Un, deux !
+
+[facteur]
+Angel|0|Vous avez du courrier pour le 12 ?
+Le facteur|0|Le 12 ? Je n’ai jamais de courrier pour le 12.
+|0|Un temps.
+Le facteur|1|C’est drôle. Je ralentis quand même.
++t_facteur=1
+
+[dame]
+La vieille dame|0|Ça sentait si bon, le matin.
++t_dame=1
+?dame_insiste|Insister
+?dame_fin|Ne pas insister
+
+[dame_insiste]
+Angel|0|Qu’est-ce qui sentait bon ?
+La vieille dame|1|Qu’est-ce qui sentait bon ?
+
+[dame_fin]
+|0|Elle regarde le mur, de l’autre côté de la rue.
+
+[marchande]
+La marchande|0|Un bon fromage, il lui faut du bon pain.
+Angel|0|Et le pain, on le trouve où ?
+La marchande|0|…Tiens. Pas ici.
+
+[mur_avant]
+|0|Des briques, du mortier, un peu de mousse.
+Angel|0|Les voisins d’abord.
+
+[rue_quatre]
+Elior|0|Quatre voisins. Tu les crois ?
+Angel|0|Tous. C’est bien le problème. On les range.
+
+[enigme_aide]
+Elior|0|Et s’ils avaient tous raison ?
+
+[enigme_resolue]
+Angel|0|Ils ne se contredisent pas. Ils se souviennent tous des deux.
+Elior|0|Angel. Pose ta main sur le mur.
++note_rue=1
+
+[mur_main]
+@main
+|0|Les briques sont tièdes. Comme un four.
++note_mur=1

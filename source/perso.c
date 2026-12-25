@@ -12,10 +12,10 @@ void poseRepos(Pose*p,float t){*p=(Pose){0};float s=sinf(t*1.7f);p->tx=.02f+.012
 void poseMarche(Pose*p,float ph,float v){float s=sinf(ph),c=cosf(ph);*p=(Pose){0};p->bas=-.015f-.03f*v*fabsf(c);p->tx=.04f+.10f*v;p->ty=.09f*v*s;p->hx=-.06f*v;
 	p->lp[0]=s*(.25f+.4f*v);p->lp[1]=-s*(.25f+.4f*v);p->lk[0]=.1f+(.25f+.6f*v)*fmaxf(0,c);p->lk[1]=.1f+(.25f+.6f*v)*fmaxf(0,-c);p->ap[0]=-s*(.2f+.35f*v);p->ap[1]=s*(.2f+.35f*v);p->ae[0]=p->ae[1]=.3f+.3f*v;p->ar[0]=p->ar[1]=.12f;}
 void persoMaj(Perso*p,float dt,const Pose*q){
-	Pose r;float a0=p->ph;if(!q){if(p->vit>.15f){p->ph+=dt*(3.6f+p->vit*2.2f)/p->corps->taille;poseMarche(&r,p->ph,borne(p->vit/3,0,1));if((int)(a0/PI+.5f)!=(int)(p->ph/PI+.5f))son(S_PAS,.25f);}else{p->ph=0;poseRepos(&r,temps+p->corps->taille*9);}q=&r;}
+	Pose r;float a0=p->ph;if(!q){if(p->vit>.15f){p->ph+=dt*(3.6f+p->vit*2.2f)/p->corps->taille;poseMarche(&r,p->ph,borne(p->vit/3,0,1));if((int)(a0/PI+.5f)!=(int)(p->ph/PI+.5f)&&!p->muet)son(S_PAS,.25f);}else{p->ph=0;poseRepos(&r,temps+p->corps->taille*9);}q=&r;}
 	poseMele(&p->p,q,1-expf(-dt*9));p->cligne-=dt;if(p->cligne<-.13f)p->cligne=hasard(1.8f,5);p->voile=mix(p->voile,p->vit*.05f,1-expf(-dt*5));}
 void persoDessine(Perso*q,float e){
-	const Corps*c=q->corps;const Pose*p=&q->p;const Paquet*pq=c->pq;tampon(pq);C3D_Mtx b=place(q->x,0,q->z,q->a,c->taille*e),h=fils(&b,0,.92f+p->bas,0,0,0,0),t=fils(&h,0,0,0,p->tx,p->ty,p->tz),m;
+	const Corps*c=q->corps;const Pose*p=&q->p;const Paquet*pq=c->pq;tampon(pq);C3D_Mtx b=place(q->x,q->y,q->z,q->a,c->taille*e),h=fils(&b,0,.92f+p->bas,0,0,0,0),t=fils(&h,0,0,0,p->tx,p->ty,p->tz),m;
 	dessine(pq,c->torse,&t);m=fils(&t,0,.58f,0,p->hx,p->hy,0);dessine(pq,q->dort||q->cligne<0?c->ferme:c->tete,&m);
 	float lm=fmaxf(p->lp[0],p->lp[1]),ln=fminf(p->lp[0],p->lp[1]);m=fils(&h,0,0,0,-(lm+ln)*.25f+q->voile,0,0);Mtx_Scale(&m,1,1,1+.4f*fmaxf(fminf(lm,.8f),-ln));dessine(pq,c->pan,&m);
 	for(int i=0;i<2;i++){float s=i?-1:1;

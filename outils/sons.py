@@ -98,3 +98,24 @@ O2=[(74,1.5),(72,.5),(70,2),(72,1.5),(70,.5),(67,2),(69,1.5),(67,.5),(65,2),(69,
 morceau("affaire",72,Q1+Q2,O1+O2,lambda b,ac:[(0,b),(1.5,ac[0]),(2,ac[1]),(2.5,ac[2]),(3.5,ac[1])],4); vers_ima("affaire")
 t=T_(1.9); sfx("s_tel",sum(np.where((t>i*.16)&(t<i*.16+.09),np.sin(2*np.pi*fa*t)+np.sin(2*np.pi*fb*t),0)*.35 for i,(fa,fb) in enumerate(((697,1209),(770,1336),(852,1477),(697,1336),(941,1336))))+np.where(t>1.05,np.sin(2*np.pi*440*t),0)*.5*np.clip((t-1.05)*30,0,1)*np.clip((1.85-t)*30,0,1),.4)
 
+# --- version 0.3 : « Jour de marché », valse en sol majeur, piano ; deux mesures reviennent toujours, un peu différentes
+def valse(nom,bpm,prog,mel,niv=.8):
+    q=60/bpm; ev=[]
+    for k,(b,ac) in enumerate(prog):
+        t0=k*3*q; ev.append((t0+rng.uniform(0,.01),piano(b,q*1.6,.42),.34))
+        for j in(1,2):
+            for n in ac: ev.append((t0+j*q+rng.uniform(0,.014),piano(n,q*.6,.22),.42+.03*(n%4)))
+        if k>=8 and k%2==0: ev.append((t0,cordes(b+12,6*q,.014),.6)); ev.append((t0,cordes(ac[1],6*q,.012),.4))
+    t=0
+    for n,d in mel:
+        if n: ev.append((t*q+rng.uniform(0,.014),piano(n,d*q,.56),.58))
+        t+=d
+    assert abs(t-3*len(prog))<1e-6,(t,3*len(prog)); ecrit(nom,boucle(len(prog)*3*q,ev,2.4,.26),niv); vers_ima(nom)
+V1=[(43,[59,62,67]),(50,[60,62,66]),(43,[59,62,67]),(48,[60,64,67]),(45,[60,64,69]),(50,[60,62,66]),(43,[59,62,67]),(50,[60,62,66])]
+V2=[(48,[60,64,67]),(47,[59,62,67]),(45,[60,64,69]),(50,[60,62,66]),(52,[59,64,67]),(45,[61,64,67]),(50,[60,62,66]),(50,[60,62,66])]
+W1=[(74,1),(79,1),(78,.5),(79,.5),(81,2),(78,1),(74,1),(71,1),(74,1),(76,3),(72,1),(76,1),(81,1),(78,1.5),(76,.5),(74,1),(71,2),(74,.5),(74,.5),(74,3)]
+W2=[(76,1),(79,1),(84,1),(83,2),(79,1),(81,1.5),(79,.5),(76,1),(78,3),(83,1.5),(81,.5),(79,1),(76,1),(79,1),(73,1),(74,2),(72,1),(69,2),(0,1)]
+valse("tilleuls",132,V1+V2+V1,W1+W2+W1)
+t=T_(1.1); sfx("s_velo",sum(a*np.sin(2*np.pi*h*t)*(np.exp(-t*7)+np.where(t>.22,np.exp(-(t-.22)*5),0)) for h,a in((2093,.6),(3136,.35),(4410,.2),(5300,.1))),.4)
+t=T_(1.8); sfx("s_resout",sum(np.sin(2*np.pi*f(n)*t)*np.exp(-np.maximum(0,t-i*.09)*2.6)*(t>i*.09) for i,n in enumerate((67,71,74,79,83)))+.4*filtre(rng.randn(len(t)),.04+.2*np.exp(-t*2))*np.exp(-t*2),.55)
+t=T_(.12); sfx("s_corde",filtre(rng.randn(len(t)),.28+0*t)*np.sin(np.pi*np.minimum(1,t/.1))**2,.32)

@@ -1,4 +1,4 @@
-// Angel, Echoes of Oblivion — boucle principale, menus et scène 1 : « Le matin ». La scène 2 est dans cabinet.c. Jeu et univers : DidiKaria.
+// Angel, Echoes of Oblivion — boucle principale, menus et scène 1 : « Le matin ». La scène 2 est dans cabinet.c, la 3 dans rue.c. Jeu et univers : DidiKaria.
 #include "jeu.h"
 #ifdef AUTOTEST
 static FILE*jl;void J(const char*f,...){va_list a;va_start(a,f);if(jl){vfprintf(jl,f,a);fputc('\n',jl);fflush(jl);}va_end(a);}
@@ -19,12 +19,16 @@ static void entrees(void){
 	hidScanInput();u32 d=hidKeysDown(),h=hidKeysHeld();circlePosition c;hidCircleRead(&c);touchPosition t;hidTouchRead(&t);memset(&In,0,sizeof In);
 	float x=c.dx/150.f,z=-c.dy/150.f;if(h&KEY_DLEFT)x=-1;if(h&KEY_DRIGHT)x=1;if(h&KEY_DUP)z=-1;if(h&KEY_DDOWN)z=1;
 	float n=hypotf(x,z);if(n<.2f)x=z=0;else if(n>1){x/=n;z/=n;}In.x=x;In.z=z;
-	In.a=d&KEY_A;In.y=d&KEY_Y;In.start=d&KEY_START;In.haut=d&KEY_UP;In.bas=d&KEY_DOWN;In.gauche=d&KEY_LEFT;In.droite=d&KEY_RIGHT;In.touche=d&KEY_TOUCH;In.tient=h&KEY_TOUCH;In.b=d&KEY_B;In.x_=d&KEY_X;In.l=d&KEY_L;In.r=d&KEY_R;In.tx=t.px;In.ty=t.py;}
+	In.a=d&KEY_A;In.y=d&KEY_Y;In.start=d&KEY_START;In.haut=d&KEY_UP;In.bas=d&KEY_DOWN;In.gauche=d&KEY_LEFT;In.droite=d&KEY_RIGHT;In.touche=d&KEY_TOUCH;In.tient=h&KEY_TOUCH;In.b=d&KEY_B;In.x_=d&KEY_X;In.l=d&KEY_L;In.r=d&KEY_R;In.tx=t.px;In.ty=t.py;In.lt=h&KEY_L;In.rt=h&KEY_R;In.bt=h&KEY_B;}
 
 static void place_(Perso*p,const char*pt){lieuPoint(pt,&p->x,&p->z,&p->a);p->vit=0;}
-static void mueVers(int f){if(mue>0||f==forme)return;mue=1.1f;mueFaite=false;son(S_FORME,.6f);J("mue vers %d",f);}
+int formeA(void){return forme;}
+void formeMet(int f){forme=f;mue=0;A.corps=corpsTenue(f);varMet("forme",f);}
+bool mueEnCours(void){return mue>0;}
+float mueForce(void){return mue>0?sinf((1.1f-mue)/1.1f*PI):0;}
+void mueVers(int f){if(mue>0||f==forme)return;mue=1.1f;mueFaite=false;son(S_FORME,.6f);J("mue vers %d",f);}
 // ------------------------------------------------------------------ parties
-static void noter(void){if(var("scene")==1){varMet("px",A.x*100);varMet("pz",A.z*100);varMet("pa",A.a*100);}varMet("vitesse",vitesseTexte);}
+void noter(void){int n=var("scene");if(n==1||n==3){varMet("px",A.x*100);varMet("pz",A.z*100);varMet("pa",A.a*100);}varMet("vitesse",vitesseTexte);}
 static void ferme(void){va(JEU);noter();sauve();}
 static char lieuV[24];static void(*lieuF)(void);
 void lieuDemande(const char*n,void(*f)(void)){snprintf(lieuV,24,"%s",n);lieuF=f;noir=noirBut=1;}
@@ -43,7 +47,7 @@ static void action(const char*a){
 	else if(!strcmp(a,"prend_dossier")){tBras=1.6f;son(S_PAGE,.6f);}
 	else if(!strcmp(a,"a_la_porte")){if(forme!=FEMININE)mueVers(FEMININE);noir=1;noirBut=0;place_(&A,"porte_angel");place_(&E_,"porte_elior");A.a=-1.75f;}      // les cinématiques montrent la forme féminine
 	else if(!strcmp(a,"sortir")){}
-	else if(!cabAction(a))J("ACTION inconnue %s",a);
+	else if(etat==RUE?!rueAction(a):!cabAction(a))J("ACTION inconnue %s",a);
 	varMet("examens_matin",var("vu_manuscrit")+var("vu_microscope")+var("vu_etagere"));}
 static void sort(void){va(SORTIE);son(S_PORTE,.7f);}
 static void finPorte(void){if(strcmp(D.vers[D.sel],"porte_reste"))sort();}
@@ -62,22 +66,23 @@ static void reprise(void){scene1();A.dort=false;reveille=debout=true;tasse=1;for
 static void retourTitre(void){scene1();va(TITRE);musique("titre");}
 static void titre(void){noir=1;noirBut=1;D.on=false;pause_=journal_=false;selP=0;lieuDemande("appartement",retourTitre);}
 static bool desParties(void){for(int i=0;i<3;i++)if(resume_(i).pleine)return true;return false;}
-static void continuer(int n){if(!charge(n))return;vitesseTexte=borne(var("vitesse"),20,90);son(S_VALIDE,.6f);noir=1;int c=var("scene");if(c<=1)lieuDemande("appartement",reprise);else if(c==2)cabEntre();else{va(FIN);noirBut=0;musique("matin");}}
+static void continuer(int n){if(!charge(n))return;vitesseTexte=borne(var("vitesse"),20,90);son(S_VALIDE,.6f);noir=1;int c=var("scene");if(c<=1)lieuDemande("appartement",reprise);else if(c==2)cabEntre();else if(c==3)rueEntre();else{va(FIN);noirBut=0;musique("matin");}}
 static void nouvelle(void){int p=var("pronom");varsVide();varMet("pronom",p);varMet("scene",1);noir=1;lieuDemande("appartement",debut);}
 
 // ------------------------------------------------------------------ mise à jour
-static void suit(float dt){float d=hypotf(A.x-E_.x,A.z-E_.z),v=0;
+void suit(float dt){float d=hypotf(A.x-E_.x,A.z-E_.z),v=0;
 	if(d<.62f&&A.vit>.2f){float a=atan2f(E_.x-A.x,E_.z-A.z);lieuGlisse(&E_.x,&E_.z,sinf(a)*2.f*dt,cosf(a)*2.f*dt,.24f);}      // il laisse passer Angel
 	static bool va_;if(d>2.1f)va_=true;if(d<1.35f)va_=false;
-	if(va_){v=borne((d-1.1f)*2.2f,.6f,2.5f);float a=atan2f(A.x-E_.x,A.z-E_.z),x=E_.x,z=E_.z;lieuGlisse(&E_.x,&E_.z,sinf(a)*v*dt,cosf(a)*v*dt,.24f);float m=hypotf(E_.x-x,E_.z-z)/dt;if(m>.2f)E_.a+=ecart(E_.a,atan2f(E_.x-x,E_.z-z))*(1-expf(-dt*9));E_.vit=m;}
+	if(va_){v=borne((d-1.1f)*2.2f,.6f,A.vit>2.8f?4.6f:2.5f);float a=atan2f(A.x-E_.x,A.z-E_.z),x=E_.x,z=E_.z;lieuGlisse(&E_.x,&E_.z,sinf(a)*v*dt,cosf(a)*v*dt,.24f);float m=hypotf(E_.x-x,E_.z-z)/dt;if(m>.2f)E_.a+=ecart(E_.a,atan2f(E_.x-x,E_.z-z))*(1-expf(-dt*9));E_.vit=m;}
 	else{E_.vit=0;E_.a+=ecart(E_.a,atan2f(A.x-E_.x,A.z-E_.z))*(1-expf(-dt*3));}}
 static void camera(float dt){
-	Camera c;if(etat==CAB)cabCamera(&c);else if(etat==TITRE||etat==PRONOM||etat==PARTIES||etat==FIN){float s=sinf(temps*.12f);c=(Camera){4.4f+.5f*s,2.3f,8.7f,3.9f+.2f*s,1.25f,1.5f,40};}
+	Camera c;if(etat==RUE)rueCamera(&c);else if(etat==CAB)cabCamera(&c);else if(etat==TITRE||etat==PRONOM||etat==PARTIES||etat==FIN){float s=sinf(temps*.12f);c=(Camera){4.4f+.5f*s,2.3f,8.7f,3.9f+.2f*s,1.25f,1.5f,40};}
 	else if(etat==CINE){float k=doux(tCine/9);c=(Camera){mix(3.5f,2.95f,k),mix(1.95f,1.72f,k),mix(6.3f,5.5f,k),mix(2.6f,2.5f,k),mix(1.2f,1.17f,k),1.8f,34};}
 	else{static int k;float x=A.x;if(!k||x<lieu.plan[k].x0-.25f||x>lieu.plan[k].x1+.25f)for(int i=0;i<lieu.np;i++)if(x>=lieu.plan[i].x0&&x<lieu.plan[i].x1)k=i;c=lieu.plan[k].c;c.cx+=(x-c.cx)*.22f;
 		if(D.on&&!D.nc){float mx=(A.x+E_.x)/2,mz=(A.z+E_.z)/2;c.x=mix(c.x,mx,.45f);c.z=mix(c.z,mz+4.6f,.45f);c.y-=.25f;c.cx=mix(c.cx,mx,.6f);c.cz=mix(c.cz,mz,.5f);c.cy=.92f;}}      // on se rapproche pendant les dialogues
-	float k=camVite?1:1-expf(-dt*3.2f);camVite=false;float*a=(float*)&cam,*b=(float*)&c;for(int i=0;i<7;i++)a[i]+=(b[i]-a[i])*k;}
+	float k=camVite?1:1-expf(-dt*(etat==RUE?9:3.2f));camVite=false;float*a=(float*)&cam,*b=(float*)&c;for(int i=0;i<7;i++)a[i]+=(b[i]-a[i])*k;}
 static void ambiance(float dt){
+	if(etat==RUE){rueAmbiance(dt);particulesMaj(dt);return;}
 	if(etat==CAB){if(hasard(0,1)<dt*4)particule(hasard(1.8f,4.4f),hasard(.4f,2.3f),hasard(.4f,3.2f),hasard(-.05f,.05f),hasard(-.03f,.05f),hasard(-.03f,.05f),hasard(3,6),.011f,0xFFE8B8C0,T_ROND,true);particulesMaj(dt);return;}
 	if(hasard(0,1)<dt*5)particule(hasard(1.2f,4.2f),hasard(.3f,2.3f),hasard(.5f,3.6f),hasard(-.05f,.05f),hasard(-.03f,.05f),hasard(-.03f,.05f),hasard(3,6),.011f,0xFFE8B8D0,T_ROND,true);
 	if(hasard(0,1)<dt*6)particule(8.53f,1.10f,3.70f,hasard(-.12f,-.04f),hasard(.16f,.3f),hasard(-.03f,.03f),1.6f,.07f,0xFFFFFF38,T_HALO,false);
@@ -86,6 +91,9 @@ static void ambiance(float dt){
 static void poseAssise(Pose*p,bool leve){*p=(Pose){0};p->bas=-.30f;p->lp[0]=p->lp[1]=1.45f;p->lk[0]=p->lk[1]=1.45f;float s=sinf(temps*1.5f);
 	if(leve){p->tx=.10f+.01f*s;p->hx=-.06f;p->hy=.42f;p->ap[0]=.75f;p->ap[1]=.85f;p->ae[0]=1.0f;p->ae[1]=.95f;p->ar[0]=p->ar[1]=.12f;}
 	else{p->tx=.92f+.015f*s;p->hx=.10f;p->hy=.75f;p->ap[0]=2.0f;p->ap[1]=2.1f;p->ae[0]=.95f;p->ae[1]=.75f;p->ar[0]=.35f;p->ar[1]=.25f;}}
+bool mueJoue(float dt,Pose*p){
+	if(mue<=0)return false;mue-=dt;if(!mueFaite&&mue<.55f){mueFaite=true;forme=!forme;A.corps=corpsTenue(forme);varMet("forme",forme);}
+		poseRepos(p,temps);p->ar[0]=p->ar[1]=.55f;p->ap[0]=p->ap[1]=.1f;p->hx=-.22f;u32 c=forme?0xFF4030FF:0xFFA83CFF;for(int i=0;i<2;i++){float a=hasard(0,2*PI),r=hasard(.35f,.6f);particule(A.x+sinf(a)*r,hasard(0,.5f),A.z+cosf(a)*r,-sinf(a)*.2f,hasard(1.2f,2.6f),-cosf(a)*.2f,.7f,hasard(.03f,.07f),i?0xB060FFFF:c,T_HALO,true);}return true;}
 static void joue(float dt){
 	Pose p;const Pose*q=NULL;bool libre=etat==JEU&&!D.on&&mue<=0&&noir<.4f;
 	if(etat==CINE){tCine+=dt;
@@ -100,8 +108,7 @@ static void joue(float dt){
 	else if(etat!=SORTIE)A.vit=0;
 	if(etat==SORTIE){porteA=fminf(1.65f,porteA+dt*2.2f);if(tEtat>.7f){persoVers(&A,7.9f,A.z>.75f?.7f:-1.4f,1.5f,dt);if(tEtat>1.2f)persoVers(&E_,7.9f,E_.z>1.05f?1.f:-1.4f,1.5f,dt);}if(tEtat>2.4f)noirBut=1;if(tEtat>3.6f&&!*lieuV)cabEntre();}
 	else if(etat==JEU){if(!D.on)suit(dt);else{E_.vit=0;if(!A.dort)E_.a+=ecart(E_.a,atan2f(A.x-E_.x,A.z-E_.z))*(1-expf(-dt*4));if(!strcmp(D.qui,"Angel")||!strcmp(D.qui,"Elior"))if(mue<=0&&tBras<=0&&hypotf(A.x-E_.x,A.z-E_.z)<3)A.a+=ecart(A.a,atan2f(E_.x-A.x,E_.z-A.z)*.5f)*(1-expf(-dt*4));}}
-	if(mue>0){mue-=dt;if(!mueFaite&&mue<.55f){mueFaite=true;forme=!forme;A.corps=&corpsAngel[forme];varMet("forme",forme);}
-		poseRepos(&p,temps);p.ar[0]=p.ar[1]=.55f;p.ap[0]=p.ap[1]=.1f;p.hx=-.22f;q=&p;u32 c=forme?0xFF4030FF:0xFFA83CFF;for(int i=0;i<2;i++){float a=hasard(0,2*PI),r=hasard(.35f,.6f);particule(A.x+sinf(a)*r,hasard(0,.5f),A.z+cosf(a)*r,-sinf(a)*.2f,hasard(1.2f,2.6f),-cosf(a)*.2f,.7f,hasard(.03f,.07f),i?0xB060FFFF:c,T_HALO,true);}}
+	if(mueJoue(dt,&p))q=&p;
 	if(tBras>0){tBras-=dt;poseRepos(&p,temps);A.a+=ecart(A.a,PI)*(1-expf(-dt*14));if(tBras>.7f){p.ap[1]=2.85f;p.ae[1]=.05f;p.hx=-.4f;p.ar[1]=.05f;}else{p.ap[1]=.7f;p.ae[1]=1.2f;}q=&p;if(tBras<.95f&&!dossier)dossier=1;}
 	else if(dossier==1){poseRepos(&p,temps);p.ap[1]=.6f;p.ae[1]=1.2f;q=&p;}
 	persoMaj(&A,dt,q);persoMaj(&E_,dt,NULL);}
@@ -111,17 +118,19 @@ static int d0,d1,d2,d3;
 static void ombre(float x,float z,float r){static const u8 o[4]={20,4,16,150};float a[3]={r,0,0},b[3]={0,0,-r};dynQuad(x,.03f,z,a,b,T_HALO,o);}
 static void prepare(void){ // ombres, transparences, lumières
 	dynDebut();if(etat==CAB){cabOmbres(ombre);d0=dynPos();particulesPrepare(false);d1=dynPos();particulesPrepare(true);d2=d3=dynPos();return;}
-	float x[3]={1,0,0},z[3]={0,0,-1};u8 o[4]={20,4,16,150};
+	float x[3]={1,0,0},z[3]={0,0,-1};
+	if(etat==RUE)rueOmbres(ombre);else{u8 o[4]={20,4,16,150};
 #define SOL(X,Y,Z,R,T,C) {float dx[3]={x[0]*(R),0,0},dz[3]={0,0,z[2]*(R)};dynQuad(X,Y,Z,dx,dz,T,C);}
-	SOL(A.x,.03f,A.z,.42f*A.corps->taille,T_HALO,o);SOL(E_.x,.028f,E_.z,.42f,T_HALO,o);
+	SOL(A.x,.03f,A.z,.42f*A.corps->taille,T_HALO,o);SOL(E_.x,.028f,E_.z,.42f,T_HALO,o);}
 	d0=dynPos();particulesPrepare(false);d1=dynPos();particulesPrepare(true);
 	if(mue>0){float k=1-mue/1.1f,r=.75f*doux(k*3);u8 c[4]={forme?255:255,forme?70:170,forme?60:80,(u8)(230*fminf(1,mue*3))};float a=temps*2.2f,dx[3]={cosf(a)*r,0,sinf(a)*r},dz[3]={sinf(a)*r,0,-cosf(a)*r};dynQuad(A.x,.05f,A.z,dx,dz,T_CERCLE,c);
 		c[3]*=.6f;float D_[3];droiteCamera(D_);float e=1.15f*sinf(k*PI),dd[3]={D_[0]*e*.8f,0,D_[2]*e*.8f},h[3]={0,e,0};dynQuad(A.x,.95f,A.z,dd,h,T_HALO,c);}
-	d2=dynPos();
+	d2=dynPos();if(etat==RUE)rueReperes();
 	if(etat==JEU&&!D.on&&mue<=0){int i=lieuObjet(A.x,A.z,A.a);if(i>=0){} for(int k=0;k<lieu.no;k++){char v[24];snprintf(v,24,"vu_%s",lieu.obj[k].id);if(var(v))continue;float s=.075f+.012f*sinf(temps*4+k)+(k==i?.035f:0);float D_[3];droiteCamera(D_);float dd[3]={D_[0]*s,0,D_[2]*s},h[3]={0,s,0};static const float Y[4]={1.25f,2.52f,1.58f,2.05f};u8 c[4]={255,214,120,k==i?255:190};dynQuad(lieu.obj[k].rx,Y[k&3],lieu.obj[k].rz+.12f,dd,h,T_HALO,c);dd[0]*=.45f;dd[2]*=.45f;h[1]*=.45f;dynQuad(lieu.obj[k].rx,Y[k&3],lieu.obj[k].rz+.13f,dd,h,T_ROND,c);}}
 	d3=dynPos();}
 static void scene3D(float iod){
-	renduDebut(iod);C3D_Mtx m;Mtx_Identity(&m);tampon(&lieu.decor);lumiere(1,1,1,0,0,0);
+	renduDebut(iod);C3D_Mtx m;if(etat==RUE){rueDessine();melangeAlpha(1);tamponDyn();dynDessine(0,d1);melangeAdditif(1);dynDessine(d1,d2);dynDessine(d2,d3);return;}
+	Mtx_Identity(&m);tampon(&lieu.decor);lumiere(1,1,1,0,0,0);
 	dessine(&lieu.decor,mDehors,&m);if(porteA>0)dessine(&lieu.decor,mPalier,&m);dessine(&lieu.decor,mDecor,&m);
 	tampon(&objets);lumiere(.80f,.74f,.78f,.22f,.18f,.14f);
 	m=place(lieu.porte,0,0,porteA,1);dessine(&objets,mPorte,&m);
@@ -137,15 +146,16 @@ static void scene3D(float iod){
 	melangeAlpha(1);tamponDyn();if(etat!=TITRE&&etat!=PRONOM&&etat!=PARTIES&&etat!=FIN)dynDessine(0,d0);dynDessine(d0,d1);
 	melangeAdditif(1);Mtx_Identity(&m);tampon(&lieu.decor);dessine(&lieu.decor,mRayons,&m);melangeAdditif(.20f);dessine(&lieu.decor,mSoleil,&m);
 	melangeAdditif(1);tamponDyn();dynDessine(d1,d2);dynDessine(d2,d3);}
-static const char*SCENES[4]={"","Le matin","Le cabinet","Rue des Tilleuls"};
+static const char*SCENES[5]={"","Le matin","Le cabinet","Rue des Tilleuls","À suivre"};
 static void carton(const char*a,const char*b,float d){float o=fminf(1,tEtat)*fminf(1,(d-tEtat)*1.5f);rect(0,16,176*doux(o),42,COUL(28,13,26,(int)(200*o)));txt(14,20,1,COUL(255,244,236,(int)(255*o)),GAUCHE,0,"%s",a);txt(14,38,1,COUL(226,178,96,(int)(255*o)),GAUCHE,0,"%s",b);}
 static void haut2D(void){
 	if(etat==TITRE||etat==PARTIES)logo(8,14,1,etat==TITRE?doux(tEtat):1);
 	if(etat==CAB){cabHaut();if(!D.on&&tEtat<3.5f&&var("cab")<2)carton("Le cabinet","Neuf heures",3.5f);}
 	if(etat==PRONOM){rect(0,0,400,240,COUL(20,8,20,150));portrait(136,46,128,"Angel",FEMININE,0,false);txt(200,178,2,CLAIR,CENTRE,0,"Comment le jeu doit-il parler d’Angel ?");txt(200,204,1,GRIS,CENTRE,0,"Tu pourras changer d’avis dans le menu Pause.");}
-	if(etat==JEU||etat==CINE)bulle(D.on&&mue>.5f?!forme:forme);
+	if(etat==RUE){rueHaut();if(!D.on&&tEtat<4&&!var("rue"))carton("Rue des Tilleuls","Onze heures",4);}
+	if(etat==JEU||etat==CINE||etat==RUE)bulle(D.on&&mue>.5f?!forme:forme);
 	if(etat==JEU&&!D.on&&tEtat<4.5f)carton("Le matin",lieu.nom,4.5f);
-	if(etat==FIN){rect(0,0,400,240,FOND);logo(8,34,1,doux((tEtat-.6f)*.6f));if(tEtat>2.6f){txt(200,174,2,CLAIR,CENTRE,0,"Fin de la version %s",VERSION);txt(200,198,.9f,OR_,CENTRE,0,"À suivre : la rue des Tilleuls");}}
+	if(etat==FIN){rect(0,0,400,240,FOND);logo(8,34,1,doux((tEtat-.6f)*.6f));if(tEtat>2.6f){txt(200,174,2,CLAIR,CENTRE,0,"Fin de la version %s",VERSION);txt(200,198,.9f,OR_,CENTRE,0,"À suivre : le numéro 12");}}
 	if(pause_||journal_)rect(0,0,400,240,COUL(20,8,20,150));
 	if(noir>.01f)rect(0,0,400,240,COUL(14,5,12,(int)(255*noir)));}
 void bouton(int x,int y,int w,int h,bool actif,const char*k,const char*t){cadre(x,y,w,h,actif?ROUGE_:0xFF2A1826,actif?OR_:0xFF4C3850);if(k){C2D_DrawCircleSolid(x+22,y+h/2,.5f,12,actif?OR_:0xFF4C3850);txt(x+22,y+h/2-8,1,FOND,CENTRE,0,"%s",k);txt(x+42,y+h/2-11,2,actif?CLAIR:0xFF7C6C80,GAUCHE,0,"%s",t);}else txt(x+w/2,y+h/2-11,2,actif?CLAIR:GRIS,CENTRE,0,"%s",t);}
@@ -161,12 +171,13 @@ static void ecranBas(void){
 	if(etat==PARTIES){static Resume R[3];static float vu=9;if(tEtat<vu)for(int i=0;i<3;i++)R[i]=resume_(i);vu=tEtat;
 		if(confirme){txt(160,60,2,CLAIR,CENTRE,0,"Effacer la partie %d ?",selS+1);txt(160,86,1,GRIS,CENTRE,0,"Elle sera remplacée par la nouvelle.");bouton(24,130,130,40,selM==0,NULL,"Non");bouton(166,130,130,40,selM==1,NULL,"Oui");return;}
 		txt(160,6,2,OR_,CENTRE,0,"%s",neuve?"Où jouer ?":"Quelle partie ?");
-		for(int i=0;i<3;i++){int y=36+i*56;bool u=neuve||R[i].pleine;cadre(16,y,288,50,i==selS?ROUGE_:0xFF2A1826,i==selS?OR_:TRAIT);txt(30,y+5,2,u?CLAIR:ETEINT,GAUCHE,0,"Partie %d",i+1);if(!R[i].pleine)txt(30,y+29,1,ETEINT,GAUCHE,0,"Vide");else{txt(30,y+29,1,GRIS,GAUCHE,0,"%s",SCENES[(int)borne(R[i].scene,0,3)]);txt(292,y+9,1,OR_,DROITE,0,"%d h %02d",R[i].minutes/60,R[i].minutes%60);txt(292,y+29,1,GRIS,DROITE,0,"Angel : %s",R[i].pronom?"elle":"il");}}
+		for(int i=0;i<3;i++){int y=36+i*56;bool u=neuve||R[i].pleine;cadre(16,y,288,50,i==selS?ROUGE_:0xFF2A1826,i==selS?OR_:TRAIT);txt(30,y+5,2,u?CLAIR:ETEINT,GAUCHE,0,"Partie %d",i+1);if(!R[i].pleine)txt(30,y+29,1,ETEINT,GAUCHE,0,"Vide");else{txt(30,y+29,1,GRIS,GAUCHE,0,"%s",SCENES[(int)borne(R[i].scene,0,4)]);txt(292,y+9,1,OR_,DROITE,0,"%d h %02d",R[i].minutes/60,R[i].minutes%60);txt(292,y+29,1,GRIS,DROITE,0,"Angel : %s",R[i].pronom?"elle":"il");}}
 		bouton(100,208,120,28,false,NULL,"Retour");return;}
 	if(etat==CAB){cabBas();return;}
 	if(etat==PRONOM){static const char*N[2]={"il","elle"};static const char*X[2]={"« Il est prêt. »","« Elle est prête. »"};for(int i=0;i<2;i++){bouton(22+i*142,72,134,84,i==selT,NULL,"");txt(89+i*142,88,2,i==selT?CLAIR:GRIS,CENTRE,0,"%s",N[i]);txt(89+i*142,122,.95f,i==selT?0xFFA0D0F0:0xFF7C6C80,CENTRE,0,"%s",X[i]);}txt(160,184,.95f,GRIS,CENTRE,0,"Ce choix ne dépend pas de la forme d’Angel.");return;}
 	if(etat==FIN){txt(160,88,2,CLAIR,CENTRE,0,"Merci d’avoir joué.");txt(160,114,1,GRIS,CENTRE,0,"Notes dans le journal : %d",journalNb());if(tEtat>2.6f)bouton(70,148,180,44,true,NULL,"Retour au titre");return;}
 	if(D.on&&D.nc){txt(160,18,2,OR_,CENTRE,0,"Que faire ?");for(int i=0;i<D.nc;i++)bouton(24,50+i*46,272,38,i==D.sel,NULL,D.choix[i]);return;}
+	if(etat==RUE){rueBas();return;}
 	if(D.on||etat!=JEU){conversation();return;}
 	// en jeu : ce qu'il reste à regarder, puis les deux boutons
 	txt(16,6,2,CLAIR,GAUCHE,0,"Le matin");txt(304,10,.9f,GRIS,DROITE,0,"START : pause");rect(16,29,288,1,OR_);
@@ -194,9 +205,10 @@ static void menus_(void){
 		if(ok){bool plein=resume_(selS).pleine;if(!neuve){if(plein)continuer(selS);else son(S_BIP,.5f);}else if(plein){confirme=true;selM=0;son(S_BIP,.5f);}else{son(S_VALIDE,.5f);partie=selS;selT=0;va(PRONOM);}}}
 	else if(etat==PRONOM&&tEtat>.3f&&!*lieuV){if(In.b){va(PARTIES);return;}if(In.gauche||In.droite||In.haut||In.bas){selT^=1;son(S_BIP,.4f);}bool ok=In.a;for(int i=0;i<2;i++)if(dans(22+i*142,72,134,84)){selT=i;ok=true;}if(ok){son(S_VALIDE,.6f);varMet("pronom",selT);nouvelle();}}
 	else if(etat==CAB&&!D.on){if(cabMenus())memset(&In,0,sizeof In);}
-	else if((etat==CINE||etat==JEU||etat==CAB)&&D.on){
+	else if((etat==CINE||etat==JEU||etat==CAB||etat==RUE)&&D.on){
 		if(D.nc){if(In.haut){D.sel=(D.sel+D.nc-1)%D.nc;son(S_BIP,.4f);}if(In.bas){D.sel=(D.sel+1)%D.nc;son(S_BIP,.4f);}bool ok=In.a;for(int i=0;i<D.nc;i++)if(dans(24,50+i*46,272,38)){D.sel=i;ok=true;}if(ok)dialogueSuite();}
 		else if((In.a||In.touche)&&noir<.5f&&mue<=0)dialogueSuite();memset(&In,0,sizeof In);}
+	else if(etat==RUE)rueMenus();
 	else if(etat==FIN&&tEtat>2.8f&&(In.a||In.start||In.touche)&&!*lieuV)titre();}
 
 // une touche qui sert à un menu ne doit pas servir aussi au jeu dans la même image
@@ -221,11 +233,11 @@ int main(void){
 #ifdef AUTOTEST
 		dt=1/30.f;robot();
 #endif
-		menus();tSauve-=dt;if(!pause_&&!journal_){static float sec;if(etat==CINE||etat==JEU||etat==CAB){sec+=dt;if(sec>=1){sec-=1;varMet("secondes",var("secondes")+1);}}temps+=dt;tEtat+=dt;if(etat==CINE||etat==JEU||etat==SORTIE)joue(dt);if(etat==CAB)cabJoue(dt);dialogueMaj(dt);ambiance(dt);camera(dt);}
+		menus();tSauve-=dt;if(!pause_&&!journal_){static float sec;if(etat==CINE||etat==JEU||etat==CAB||etat==RUE){sec+=dt;if(sec>=1){sec-=1;varMet("secondes",var("secondes")+1);}}temps+=dt;tEtat+=dt;if(etat==CINE||etat==JEU||etat==SORTIE)joue(dt);if(etat==CAB)cabJoue(dt);if(etat==RUE)rueJoue(dt);dialogueMaj(dt);ambiance(dt);camera(dt);}
 		noir+=borne(noirBut-noir,-dt*1.3f,dt*1.3f);musiqueMaj(dt);prepare();interfaceImage();
 		float sl=osGet3DSliderState(),iod=sl*.11f;C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
 		if(*lieuV&&noir>=1){char n[24];strcpy(n,lieuV);*lieuV=0;if(!lieuLit(n))J("LIEU absent %s",n);lieuIndices();lieuF();}      // ici, l'image précédente est finie : on peut changer de décor
-		for(int o=0;o<(sl>0?2:1);o++){C3D_RenderTarget*c=o?tD:tG;C3D_RenderTargetClear(c,C3D_CLEAR_ALL,0x180D1CFF,0);C3D_FrameDrawOn(c);scene3D(o?iod:-iod);C2D_Prepare();C2D_SceneTarget(c);C3D_AlphaBlend(GPU_BLEND_ADD,GPU_BLEND_ADD,GPU_SRC_ALPHA,GPU_ONE_MINUS_SRC_ALPHA,GPU_ONE,GPU_ONE_MINUS_SRC_ALPHA);haut2D();C2D_Flush();}
+		for(int o=0;o<(sl>0?2:1);o++){C3D_RenderTarget*c=o?tD:tG;C3D_RenderTargetClear(c,C3D_CLEAR_ALL,0x180D1CFF,0);C3D_FrameDrawOn(c);scene3D(o?iod:-iod);C2D_Prepare();C3D_DepthTest(false,GPU_ALWAYS,GPU_WRITE_COLOR);C2D_SceneTarget(c);C3D_AlphaBlend(GPU_BLEND_ADD,GPU_BLEND_ADD,GPU_SRC_ALPHA,GPU_ONE_MINUS_SRC_ALPHA,GPU_ONE,GPU_ONE_MINUS_SRC_ALPHA);haut2D();C2D_Flush();}
 		C2D_Prepare();ecranBas();C3D_FrameEnd(0);
 	}
 	sonFin();C2D_Fini();C3D_Fini();donneesFin();gfxExit();return 0;}

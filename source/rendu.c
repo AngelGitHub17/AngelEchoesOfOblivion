@@ -40,6 +40,8 @@ C3D_Mtx fils(const C3D_Mtx*p,float x,float y,float z,float rx,float ry,float rz)
 static void combine(bool alphaSommet){
 	for(int i=0;i<6;i++)C3D_TexEnvInit(C3D_GetTexEnv(i));
 	C3D_TexEnv*e=C3D_GetTexEnv(0);C3D_TexEnvSrc(e,C3D_Both,GPU_TEXTURE0,GPU_PRIMARY_COLOR,0);C3D_TexEnvFunc(e,C3D_RGB,GPU_MODULATE);C3D_TexEnvFunc(e,C3D_Alpha,alphaSommet?GPU_MODULATE:GPU_REPLACE);}
+// la couleur va vers celle du ciel avec la distance ; à appeler après renduDebut
+void brouillard(float d0,float d1,float mx,u32 c){V(uFog,d0,1/(d1-d0),mx,0);C3D_TexEnv*e=C3D_GetTexEnv(1);C3D_TexEnvInit(e);C3D_TexEnvSrc(e,C3D_RGB,GPU_CONSTANT,GPU_PREVIOUS,GPU_PRIMARY_COLOR);C3D_TexEnvOpRgb(e,GPU_TEVOP_RGB_SRC_COLOR,GPU_TEVOP_RGB_SRC_COLOR,GPU_TEVOP_RGB_SRC_ALPHA);C3D_TexEnvFunc(e,C3D_RGB,GPU_INTERPOLATE);C3D_TexEnvColor(e,c);}
 void renduDebut(float iod){
 	C3D_Mtx pr,vw;float d=sqrtf(powf(cam.x-cam.cx,2)+powf(cam.y-cam.cy,2)+powf(cam.z-cam.cz,2));
 	Mtx_PerspStereoTilt(&pr,C3D_AngleFromDegrees(cam.angle),400.f/240,.3f,40,iod,d,false);Mtx_LookAt(&vw,FVec3_New(cam.x,cam.y,cam.z),FVec3_New(cam.cx,cam.cy,cam.cz),FVec3_New(0,1,0),false);Mtx_Multiply(&VP,&pr,&vw);

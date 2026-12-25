@@ -41,6 +41,7 @@ bool paquetLit(Paquet*p,const char*nom);void paquetLibere(Paquet*p);
 int modele(const Paquet*p,const char*nom);
 void renduDebut(float iod);                        // caméra, état 3D
 void lumiere(float ar,float ag,float ab,float dr,float dg,float db);
+void brouillard(float de,float a,float max,u32 couleur);
 void lampe(float x,float y,float z,float rayon,float r,float g,float b);
 void teinte(float r,float g,float b,float pr,float pg,float pb);
 void tampon(const Paquet*p);void tamponDyn(void);
@@ -59,7 +60,7 @@ void particulesMaj(float dt);void particulesPrepare(bool additif);
 typedef struct{float bas,tx,ty,tz,hx,hy,ap[2],ar[2],ae[2],lp[2],lk[2];}Pose;      // [0] gauche, [1] droite
 enum{FEMININE,MASCULINE};
 typedef struct{const Paquet*pq;int torse,tete,ferme,bras,avant,cuisse,tibia,pan,nu;float taille,ep;}Corps;      // nu : avant-bras gauche, manche remontée
-typedef struct{const Corps*corps;float x,z,a,vit,ph,cligne,voile;Pose p;bool dort,marche,nu;float vx,vz,va;C3D_Mtx main;}Perso;
+typedef struct{const Corps*corps;float x,z,y,a,vit,ph,cligne,voile;Pose p;bool dort,marche,nu,muet;float vx,vz,va;C3D_Mtx main;}Perso;
 extern Corps corpsAngel[2],corpsElior;
 void persoInit(void);Corps corps(const Paquet*pq,const char*prefixe,float taille,float epaules);
 void poseRepos(Pose*p,float t);void poseMarche(Pose*p,float phase,float v);void poseMele(Pose*a,const Pose*b,float k);
@@ -68,7 +69,7 @@ void persoDessine(Perso*p,float echelle);
 bool persoVers(Perso*p,float x,float z,float v,float dt);
 
 // ---------------------------------------------------------------- son.c
-enum{S_BIP,S_VALIDE,S_PAGE,S_PAS,S_FORME,S_TASSE,S_PORTE,S_TEL,S_NB};
+enum{S_BIP,S_VALIDE,S_PAGE,S_PAS,S_FORME,S_TASSE,S_PORTE,S_TEL,S_VELO,S_RESOUT,S_CORDE,S_NB};
 void sonInit(void);void sonFin(void);void son(int s,float v);
 void musique(const char*nom);void musiqueMaj(float dt);
 
@@ -85,7 +86,7 @@ extern void(*actionTexte)(const char*);             // appelée pour chaque lign
 // ---------------------------------------------------------------- lieu.c
 typedef struct{char id[16],nom[40];float x,z,r,rx,rz;}Objet;
 typedef struct{char id[16];float x0,x1;Camera c;}Plan;
-typedef struct{char nom[48];float lx,lz,porte;Paquet decor;int nm,no,np,npt;float mur[48][4];Objet obj[12];Plan plan[6];struct{char id[16];float x,z,a;}pt[12];}Lieu;
+typedef struct{char nom[48];float lx,lz,porte;Paquet decor;int nm,no,np,npt;float mur[96][4];Objet obj[12];Plan plan[6];struct{char id[16];float x,z,a;}pt[12];}Lieu;
 extern Lieu lieu;
 bool lieuLit(const char*nom);
 bool lieuLibre(float x,float z,float r);
@@ -100,7 +101,7 @@ void interfaceInit(void);void interfaceImage(void);
 void txt(float x,float y,float e,u32 c,int al,float largeur,const char*f,...);
 void rect(float x,float y,float w,float h,u32 c);void cadre(float x,float y,float w,float h,u32 fond,u32 bord);
 extern int tenueAngel;                              // 0 : à la maison, 1 : en tailleur
-void portraitsCabinet(void);
+void portraitsCabinet(void);void portraitsRue(void);
 void portrait(float x,float y,float t,const char*qui,int forme,int hum,bool parle);
 void logo(float x,float y,float e,float opacite);
 void bulle(int forme);                               // dialogue de l'écran du haut

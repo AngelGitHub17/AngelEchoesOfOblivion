@@ -2,6 +2,17 @@
 
 Une partie par version : son texte devient celui de la release.
 
+## 0.3
+La troisième scène du prologue, « Rue des Tilleuls » : un jour de marché, quatre voisins, et un mur là où devrait être le numéro 12.
+
+- Une rue entière à parcourir librement, avec Elior à tes côtés
+- Quatre voisins à écouter, et leurs témoignages à ranger au stylet ou aux boutons
+- Le changement de forme marche aussi dans la rue, en costume
+- Un plan de la rue sur l'écran du bas, et de nouvelles notes dans le journal
+- Une partie terminée en 0.2 reprend directement dans la rue
+
+Jeu complet, à installer par-dessus l'ancienne version. Les sauvegardes sont gardées.
+
 ## 0.2.1
 Le même contenu que la 0.2 (la scène « Le cabinet »), en **jeu complet**. La petite mise à jour 0.2 pouvait s'installer sans changer le jeu : la console lançait encore la 0.1.1.
 

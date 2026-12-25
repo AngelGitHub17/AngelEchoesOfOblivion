@@ -1,8 +1,8 @@
 // Ce que les scènes du jeu partagent.
 #pragma once
 #include "moteur.h"
-enum{TITRE,PARTIES,PRONOM,CINE,JEU,SORTIE,CAB,FIN};
-typedef struct{float x,z;bool a,b,x_,y,l,r,start,haut,bas,gauche,droite,touche,tient;int tx,ty;}Entrees;
+enum{TITRE,PARTIES,PRONOM,CINE,JEU,SORTIE,CAB,RUE,FIN};
+typedef struct{float x,z;bool a,b,x_,y,l,r,start,haut,bas,gauche,droite,touche,tient,lt,rt,bt;int tx,ty;}Entrees;
 extern Entrees In;extern int etat;extern float tEtat,noir,noirBut;extern bool camVite,pause_,journal_;
 extern Perso A,E_;
 static const u32 FOND=0xFF1C0D18,OR_=0xFF60B2E2,CLAIR=0xFFECF4FF,GRIS=0xFFB4A8B8,ROUGE_=0xFF2C1878,ETEINT=0xFF7C6C80,TRAIT=0xFF4C3850;
@@ -19,6 +19,13 @@ void cabJoue(float dt);void cabCamera(Camera*c);void cabOmbres(void(*ombre)(floa
 void cabHaut(void);void cabBas(void);bool cabMenus(void);bool cabAction(const char*a);bool cabLibre(void);
 int qui_(void);int quoi_(void);                      // la question choisie (robot de test)
 extern Corps corpsTailleur,corpsHelene,corpsPaul;
+void tailleurCharge(void);
+// Angel et Elior, partagés avec la scène 1 (main.c)
+void noter(void);void suit(float dt);int formeA(void);void formeMet(int f);void mueVers(int f);bool mueEnCours(void);bool mueJoue(float dt,Pose*p);float mueForce(void);const Corps*corpsTenue(int f);
+// scène 3 : rue.c
+void rueEntre(void);void rueJoue(float dt);void rueCamera(Camera*c);void rueOmbres(void(*ombre)(float,float,float));void rueReperes(void);void rueDessine(void);void rueAmbiance(float dt);
+void rueHaut(void);void rueBas(void);void rueMenus(void);bool rueAction(const char*a);
+void rueVers(float dx,float dz);void rueFacteur(float*x,float*z);float rueRap(void);      // robot de test
 // sauvegardes : sauve.c
 typedef struct{bool pleine;int scene,minutes,pronom;}Resume;
 extern int partie;                                   // emplacement en cours, 0 à 2

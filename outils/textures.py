@@ -99,4 +99,69 @@ im=Image.new("RGBA",(256,256),(247,240,224,255)); d=D(im); d.rectangle((14,14,24
 d.line((60,60,196,60),fill=(90,40,50,255),width=9)
 for y in range(92,176,16): d.line((46,y,210,y),fill=(150,134,130,255),width=4)
 d.ellipse((168,176,212,220),fill=(176,36,52,255)); d.line((52,204,120,196),fill=(60,50,90,255),width=4); case("diplome",im)
+# --- version 0.3 : la rue des Tilleuls
+from PIL import ImageFont
+def ecrit_(d,x,y,t,h,c): fo=ImageFont.truetype(R+"/gfx/pixel.ttf",h); d.text((x,y),t,font=fo,fill=c,anchor="mm")
+im=bruit(214,8,1,21); d=D(im)                                   # briques
+for j in range(8):
+    y=j*8
+    for i in range(-1,4):
+        x=i*16+(8 if j%2 else 0); t=rnd.randint(-26,10); d.rectangle((x,y,x+14,y+6),fill=(236+t,232+t,230+t,255))
+    d.line((0,y+7,63,y+7),fill=(172,166,160,255))
+    for i in range(5): x=i*16-1+(8 if j%2 else 0); d.line((x,y,x,y+7),fill=(172,166,160,255))
+case("brique",im)
+im=bruit(150,5,1,22); d=D(im)                                   # pavés
+for j in range(4):
+    for i in range(-1,4):
+        x=i*16+(8 if j%2 else 0); t=rnd.randint(-22,12); d.rounded_rectangle((x+1,j*16+1,x+14,j*16+14),3,fill=(228+t,)*3+(255,)); d.line((x+3,j*16+3,x+11,j*16+3),fill=(244+min(t,8),)*3+(255,))
+case("pave",im)
+im=bruit(236,5,1,23); d=D(im)                                   # dalles du trottoir
+for a in(0,32):
+    d.line((0,a,63,a),fill=(186,)*3+(255,)); d.line((a+(16 if a else 0),a,a+(16 if a else 0),a+31),fill=(186,)*3+(255,)); d.line((min(63,a+32+(16 if a else 0)),a,min(63,a+32+(16 if a else 0)),a+31),fill=(186,)*3+(255,))
+case("dalle",im)
+im=bruit(240,6,1,24); d=D(im)                                   # enduit
+for i in range(26): x,y=rnd.randint(0,60),rnd.randint(0,60); d.line((x,y,x+rnd.randint(2,7),y+rnd.randint(-1,1)),fill=(rnd.choice((226,250)),)*3+(255,))
+case("enduit",im)
+im=Image.new("RGBA",(256,256),(246,240,228,255)); d=D(im)       # fenêtre à six carreaux, rideaux
+for a in(0,1):
+    for b in(0,1,2):
+        x,y=18+a*114,16+b*78; d.rectangle((x,y,x+106,y+68),fill=(96+b*8,130+b*10,150+b*8,255)); d.polygon([(x+10,y+68),(x+56,y),(x+82,y),(x+36,y+68)],fill=(140,176,190,255))
+for q in(0,1):
+    x=18 if q==0 else 238; g=1 if q==0 else -1; d.polygon([(x,16),(x+g*70,16),(x+g*44,120),(x+g*20,240),(x,240)],fill=(250,244,236,235)); d.line((x+g*30,20,x+g*18,200),fill=(220,206,200,255),width=5)
+for x in(124,):d.rectangle((x,0,x+8,255),fill=(246,240,228,255))
+case("fen",im)
+im=bruit(236,4,1,25); d=D(im); d.rectangle((0,0,63,63),outline=(170,)*3+(255,),width=3)       # volet
+for y in range(6,60,5): d.line((6,y,57,y),fill=(184,)*3+(255,)); d.line((6,y+1,57,y+1),fill=(252,)*3+(255,))
+case("volet",im)
+im=bruit(232,4,1,26); d=D(im); d.rectangle((0,0,63,63),outline=(160,)*3+(255,),width=2)       # porte d'entrée
+d.rectangle((10,5,53,24),fill=(120,150,166,255),outline=(150,)*3+(255,),width=2); d.line((31,5,31,24),fill=(236,)*3+(255,),width=2)
+for x0 in(9,35): d.rectangle((x0,30,x0+20,58),outline=(168,)*3+(255,),width=2); d.rectangle((x0+3,33,x0+17,55),outline=(250,)*3+(255,))
+d.ellipse((29,38,34,43),fill=(230,180,80,255)); case("portev",im)
+im=bruit(214,8,1,27); d=D(im)                                   # tuiles
+for j in range(4):
+    for i in range(-1,5): x=i*13+(6 if j%2 else 0); t=rnd.randint(-22,16); d.rounded_rectangle((x,j*16-4,x+12,j*16+14),4,fill=(226+t,)*3+(255,),outline=(170,)*3+(255,))
+case("tuile",im)
+im=bruit(190,14,2,28); d=D(im)                                  # feuillage
+for i in range(150): x,y=rnd.randint(-2,62),rnd.randint(-2,62); t=rnd.choice((168,196,224,250)); d.ellipse((x,y,x+5,y+4),fill=(t,)*3+(255,))
+for i in range(12): x,y=rnd.randint(2,60),rnd.randint(2,60); d.rectangle((x,y,x+1,y+1),fill=(255,250,170,255))
+case("feuilles",im)
+im=Image.new("RGBA",(64,64),(255,)*4); d=D(im)                  # store rayé
+for x in range(0,64,16): d.rectangle((x,0,x+7,63),fill=(150,)*3+(255,))
+d.line((0,56,63,56),fill=(120,)*3+(255,)); case("store",im)
+im=Image.new("RGBA",(256,256),(70,48,52,255)); d=D(im); d.rectangle((10,10,245,200),fill=(92,120,132,255)); d.rectangle((10,140,245,200),fill=(70,84,92,255))      # vitrine
+for x,h,c in((40,60,(220,150,90)),(84,40,(190,80,90)),(130,70,(236,214,160)),(176,46,(120,150,110)),(214,60,(200,170,190))): d.ellipse((x-20,196-h,x+20,206),fill=c+(255,))
+d.polygon([(40,10),(96,10),(30,130),(10,130),(10,70)],fill=(150,180,188,150)); d.line((128,10,128,200),fill=(70,48,52,255),width=9); d.rectangle((24,212,232,244),outline=(120,86,80,255),width=5); case("vitrine",im)
+im=Image.new("RGBA",(256,256),(34,52,116,255)); d=D(im)         # numéros : deux colonnes, quatre lignes
+for i,n in enumerate(("8","10","14","16","9","11","13","15")): x,y=(i%2)*128,(i//2)*64; d.rectangle((x+3,y+3,x+124,y+60),outline=(240,240,248,255),width=5); ecrit_(d,x+64,y+31,n,52,(250,250,255,255))
+case("numeros",im)
+im=Image.new("RGBA",(256,256),(34,52,116,255)); d=D(im); d.rectangle((3,3,252,124),outline=(240,240,248,255),width=5); ecrit_(d,128,36,"RUE DES",46,(250,250,255,255)); ecrit_(d,128,88,"TILLEULS",50,(250,250,255,255))
+d.rectangle((0,128,255,255),fill=(250,244,230,255)); d.rectangle((4,132,251,251),outline=(92,140,96,255),width=8); ecrit_(d,128,190,"FLEURS",66,(70,110,76,255)); case("plaque",im)
+im=bruit(110,8,2,29); d=D(im)                                   # cageots de légumes, fruits
+for i in range(60): x,y=rnd.randint(-2,58),rnd.randint(-2,58); t=rnd.randint(-20,20); d.ellipse((x,y,x+10,y+10),fill=(226+t,)*3+(255,),outline=(140,)*3+(255,)); d.ellipse((x+2,y+2,x+4,y+4),fill=(255,)*4)
+case("fruits",im)
+NOIS=((96,70,46),)*2; BLEU=((78,112,150),)*2; GRI=((104,120,124),)*2
+for f in(0,1):
+    x="_f" if f else ""
+    case("v_fleur"+x,visage(NOIS,(120,112,104),(140,130,120),barbe=(158,148,138),ferme=f,sourire=False)); case("v_fact"+x,visage(BLEU,(120,78,40),(168,112,60),ferme=f))
+    case("v_fille"+x,visage(NOIS,(60,38,30),(76,48,36),cils=True,ferme=f,joues=True)); case("v_dame"+x,visage(GRI,(176,170,170),(214,210,212),lunettes=True,ferme=f,joues=True)); case("v_march"+x,visage(NOIS,(50,34,30),(196,96,70),cils=True,ferme=f,joues=True))
 atlas.save(R+"/gfx/atlas.png")

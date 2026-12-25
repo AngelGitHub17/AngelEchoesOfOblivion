@@ -1,0 +1,54 @@
+# La rue des Tilleuls. Écrit par outils/rue.py
+nom Rue des Tilleuls
+taille 48.00 14.00
+mur 5.28 4.48 5.72 4.92
+mur 15.38 4.68 15.82 5.12
+mur 27.18 4.48 27.62 4.92
+mur 38.38 4.68 38.82 5.12
+mur 45.18 4.48 45.62 4.92
+mur 2.98 10.38 3.42 10.82
+mur 11.18 10.18 11.62 10.62
+mur 16.78 10.38 17.22 10.82
+mur 26.38 10.28 26.82 10.72
+mur 34.18 10.38 34.62 10.82
+mur 42.78 10.28 43.22 10.72
+mur 9.46 4.31 9.74 4.59
+mur 33.46 4.31 33.74 4.59
+mur 21.36 10.61 21.64 10.89
+mur 29.80 0.70 31.50 1.30
+mur 8.00 12.60 9.70 13.20
+mur 39.40 12.60 41.10 13.20
+mur 4.60 0.06 5.80 0.48
+mur 26.90 0.06 28.10 0.48
+mur 37.60 0.06 38.80 0.48
+mur 12.60 13.52 13.80 13.94
+mur 18.20 13.52 19.40 13.94
+mur 30.20 13.52 31.40 13.94
+mur 44.00 13.52 45.20 13.94
+mur 10.55 5.85 14.05 6.95
+mur 29.15 5.85 32.05 6.95
+mur 32.75 5.85 35.65 6.95
+mur 14.40 6.20 14.95 6.62
+mur 28.50 6.40 29.05 6.82
+mur 36.00 6.10 36.55 6.52
+# objet nom x z rayon regard_x regard_z texte affiché
+objet fleuriste 12.30 7.55 1.35 12.30 5.35 Le fleuriste
+objet fille 21.50 2.20 1.60 21.50 1.60 La petite fille
+objet facteur 40.00 3.00 1.50 40.00 3.00 Le facteur
+objet dame 21.70 12.70 1.40 21.70 14.30 La vieille dame
+objet marchande 32.40 7.40 1.40 32.40 5.35 La marchande
+objet mur 19.30 0.80 1.00 19.30 0.00 Le mur
+objet mur 24.00 0.80 1.00 24.00 0.00 Le mur
+# plan nom x0 x1, caméra x y z, cible x y z, angle
+plan arrivee -1 60 3.20 3.10 9.60 13.00 1.30 4.20 44
+plan mur -1 60 21.50 1.70 10.20 21.50 1.80 0.00 42
+plan enigme -1 60 17.60 1.90 6.60 22.40 1.40 0.00 42
+# point nom x z angle
+point angel 6.20 7.60 1.571
+point elior 5.10 8.50 1.571
+point fleuriste 12.30 5.35 0
+point fille 21.50 1.60 0.1
+point facteur 40.00 3.00 -1.571
+point dame 21.70 14.42 3.142
+point marchande 32.40 5.30 0
+point main 23.60 0.70 3.142

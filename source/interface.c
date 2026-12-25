@@ -1,8 +1,9 @@
 // Écrans 2D : textes, cadres, portraits, bulle de dialogue.
 #include "moteur.h"
-int tenueAngel;static C2D_SpriteSheet shLogo,shPort,shCab;static C2D_Font police,grande;static C2D_TextBuf tb;
+int tenueAngel;static C2D_SpriteSheet shLogo,shPort,shCab,shRue;static C2D_Font police,grande;static C2D_TextBuf tb;
 void interfaceInit(void){shLogo=C2D_SpriteSheetLoad(chemin("logo.t3x"));shPort=C2D_SpriteSheetLoad(chemin("portraits.t3x"));police=C2D_FontLoad(chemin("pixel.bcfnt"));grande=C2D_FontLoad(chemin("dialogue.bcfnt"));tb=C2D_TextBufNew(4096);if(!shLogo||!shPort||!police||!grande)J("INTERFACE incomplete");}
 void portraitsCabinet(void){if(!shCab)shCab=C2D_SpriteSheetLoad(chemin("portraits_cabinet.t3x"));if(!shCab)J("PORTRAITS absents");}
+void portraitsRue(void){portraitsCabinet();if(!shRue)shRue=C2D_SpriteSheetLoad(chemin("portraits_rue.t3x"));if(!shRue)J("PORTRAITS rue absents");}
 void interfaceImage(void){C2D_TextBufClear(tb);}
 // Chaque police est dessinée à sa taille exacte : une lettre floue se lit mal sur une 3DS.
 // Taille 1 : interface. Taille 2 : dialogues, boutons.
@@ -12,9 +13,10 @@ void txt(float x,float y,float e,u32 c,int al,float lw,const char*f,...){char b[
 	if(lw>0)C2D_DrawText(&t,C2D_WithColor|C2D_WordWrap,x,y,.5f,e,e,c,lw);else C2D_DrawText(&t,C2D_WithColor,x,y,.5f,e,e,c);}
 void rect(float x,float y,float w,float h,u32 c){C2D_DrawRectSolid(x,y,.5f,w,h,c);}
 void cadre(float x,float y,float w,float h,u32 f,u32 b){rect(x+2,y,w-4,h,b);rect(x,y+2,w,h-4,b);rect(x+2,y+2,w-4,h-4,f);}
-static int visage(const char*q,int forme,C2D_SpriteSheet*f){*f=shPort;if(!strcmp(q,"Elior"))return 2;if(!strcmp(q,"Angel")){if(!tenueAngel||forme)return forme;*f=shCab;return 0;}*f=shCab;return !strcmp(q,"Hélène")?1:!strcmp(q,"Paul")?2:-1;}
+// rangée du visage ; +16 : deux humeurs seulement, +32 : moitié droite de la planche
+static int visage(const char*q,int forme,C2D_SpriteSheet*f){if(shRue){*f=shRue;if(!strcmp(q,"Le fleuriste"))return 1+16;if(!strcmp(q,"Le facteur"))return 1+48;if(!strcmp(q,"La petite fille"))return 2+16;if(!strcmp(q,"La vieille dame"))return 2+48;if(!strcmp(q,"Angel")&&tenueAngel&&forme)return 0;}*f=shPort;if(!strcmp(q,"Elior"))return 2;if(!strcmp(q,"Angel")){if(!tenueAngel||forme)return forme;*f=shCab;return 0;}*f=shCab;return !strcmp(q,"Hélène")?1:!strcmp(q,"Paul")?2:-1;}
 void portrait(float x,float y,float t,const char*qui,int forme,int hum,bool parle){
-	C2D_SpriteSheet f;int r=visage(qui,forme,&f);if(r<0||!f)return;C2D_Image i=C2D_SpriteSheetGetImage(f,0);Tex3DS_SubTexture s=*i.subtex;float w=(s.right-s.left)/8,h=(s.bottom-s.top)/4;int c=(int)borne(hum,0,3)*2+parle;
+	C2D_SpriteSheet f;int r=visage(qui,forme,&f);if(r<0||!f)return;C2D_Image i=C2D_SpriteSheetGetImage(f,0);Tex3DS_SubTexture s=*i.subtex;float w=(s.right-s.left)/8,h=(s.bottom-s.top)/4;int c=(int)borne(hum,0,r&16?1:3)*2+parle+(r&32?4:0);r&=15;
 	s.left+=w*c;s.right=s.left+w;s.top+=h*r;s.bottom=s.top+h;s.width=s.height=128;C2D_Image k={i.tex,&s};C2D_DrawImageAt(k,x,y,.5f,NULL,t/128,t/128);}
 void logo(float x,float y,float e,float o){C2D_ImageTint t;C2D_AlphaImageTint(&t,o);C2D_DrawImageAt(C2D_SpriteSheetGetImage(shLogo,0),x,y,.5f,&t,e,e);}
 // la bulle ne montre que les lettres déjà dites, sans que les mots changent de ligne en cours de route

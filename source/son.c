@@ -1,6 +1,6 @@
 // Bruitages en mémoire ; musique lue petit à petit dans la romfs (moins de 200 Ko de mémoire, quelle que soit sa durée).
 #include "moteur.h"
-static const char*NOM[S_NB]={"s_bip","s_valide","s_page","s_pas","s_forme","s_tasse","s_porte","s_tel"};
+static const char*NOM[S_NB]={"s_bip","s_valide","s_page","s_pas","s_forme","s_tasse","s_porte","s_tel","s_velo","s_resout","s_corde"};
 static bool ok;static s16*sd[S_NB];static u32 sn[S_NB];static ndspWaveBuf wb[12];
 #define TB 32768                       // un tampon : 0,37 s
 #define NB 5

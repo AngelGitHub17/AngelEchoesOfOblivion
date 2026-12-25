@@ -13,8 +13,9 @@ static void etape(int e){varMet("cab",e);varMet("scene",2);sauve();J("cabinet et
 static void finOuverture(void){etape(QUESTIONS);}
 static void finQuestion(void){if(posee(1,2)){zz=.415f;zx=384;zy=256;etape(PHOTO);tEtat=0;}else sauve();}
 static void finScene(void){finie=true;noirBut=1;}
+void tailleurCharge(void){static bool la;if(la)return;la=true;paquetLit(&pT,"persos/tailleur.bin");corpsTailleur=corps(&pT,"t_",.84f,.205f);}
 static void charge_(void){
-	if(!pret){pret=true;paquetLit(&pT,"persos/tailleur.bin");paquetLit(&pM,"persos/marchal.bin");corpsTailleur=corps(&pT,"t_",.84f,.205f);corpsHelene=corps(&pM,"h_",.86f,.21f);corpsPaul=corps(&pM,"p_",.93f,.25f);corpsPaul.nu=modele(&pM,"p_nu");mTel=modele(&pM,"telephone");mComb=modele(&pM,"combine");mPhoto=modele(&pM,"photo");shPhoto=C2D_SpriteSheetLoad(chemin("photo.t3x"));portraitsCabinet();legendes=lire("textes/photo.txt",NULL,false);}
+	tailleurCharge();if(!pret){pret=true;paquetLit(&pM,"persos/marchal.bin");corpsHelene=corps(&pM,"h_",.86f,.21f);corpsPaul=corps(&pM,"p_",.93f,.25f);corpsPaul.nu=modele(&pM,"p_nu");mTel=modele(&pM,"telephone");mComb=modele(&pM,"combine");mPhoto=modele(&pM,"photo");shPhoto=C2D_SpriteSheetLoad(chemin("photo.t3x"));portraitsCabinet();legendes=lire("textes/photo.txt",NULL,false);}
 	textesLit("textes/cabinet.txt");nAnciens=0;tenueAngel=1;
 	memset(&A,0,sizeof A);memset(&E_,0,sizeof E_);memset(&H,0,sizeof H);memset(&P_,0,sizeof P_);A.corps=&corpsTailleur;E_.corps=&corpsElior;H.corps=&corpsHelene;P_.corps=&corpsPaul;
 	lieuPoint("angel",&A.x,&A.z,&A.a);lieuPoint("elior",&E_.x,&E_.z,&E_.a);lieuPoint("helene",&H.x,&H.z,&H.a);lieuPoint("paul",&P_.x,&P_.z,&P_.a);
@@ -36,7 +37,7 @@ static void assis(Pose*p,float bas,float ph,bool dit){*p=(Pose){0};float s=sinf(
 void cabJoue(float dt){
 	int e=var("cab");Pose p;
 	if(e==OUVERTURE&&!D.on&&tEtat>1.6f&&noir<.2f)dialogue("cabinet_ouverture",finOuverture);
-	if(finie&&noir>=1){finie=false;varMet("scene",3);varMet("cab",0);sauve();va(FIN);noirBut=0;musique("matin");return;}
+	if(finie&&noir>=1){finie=false;varMet("scene",3);varMet("cab",0);varMet("rue",0);sauve();rueEntre();return;}
 	bool regH=!strcmp(D.qui,"Hélène"),regP=!strcmp(D.qui,"Paul");if(!D.on){regH=qui==0;regP=qui==1;}
 	assis(&p,-.30f,0,parle("Angel"));p.hy=regH?.20f:regP?-.18f:0;p.ap[0]=.62f;p.ae[0]=1.0f;p.ap[1]=.70f;p.ae[1]=1.0f+(cabLibre()?0:.05f*sinf(temps*5));if(tel){p.ap[1]=.75f;p.ae[1]=2.45f;p.ar[1]=.50f;p.hy=-.05f;p.hx=.02f;}if(seuls){p.hy=.55f;p.tx=-.02f;}
 	persoMaj(&A,dt,&p);

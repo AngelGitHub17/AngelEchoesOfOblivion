@@ -10,7 +10,7 @@ bool lieuLit(const char*nom){
 		if(!strncmp(l,"nom ",4))snprintf(lieu.nom,48,"%s",l+4);
 		else if(sscanf(l,"taille %f %f",&lieu.lx,&lieu.lz)==2);
 		else if(sscanf(l,"porte %f",&lieu.porte)==1);
-		else if(lieu.nm<48&&sscanf(l,"mur %f %f %f %f",m,m+1,m+2,m+3)==4)lieu.nm++;
+		else if(lieu.nm<96&&sscanf(l,"mur %f %f %f %f",m,m+1,m+2,m+3)==4)lieu.nm++;
 		else if(lieu.no<12&&sscanf(l,"objet %15s %f %f %f %f %f %39[^\n]",o->id,&o->x,&o->z,&o->r,&o->rx,&o->rz,o->nom)==7)lieu.no++;
 		else if(lieu.np<6&&sscanf(l,"plan %15s %f %f %f %f %f %f %f %f %f",p->id,&p->x0,&p->x1,&p->c.x,&p->c.y,&p->c.z,&p->c.cx,&p->c.cy,&p->c.cz,&p->c.angle)==10)lieu.np++;
 		else if(lieu.npt<12&&sscanf(l,"point %15s %f %f %f",lieu.pt[lieu.npt].id,&lieu.pt[lieu.npt].x,&lieu.pt[lieu.npt].z,&lieu.pt[lieu.npt].a)==4)lieu.npt++;

@@ -2,14 +2,16 @@
 
 JRPG au tour par tour pour Nintendo 3DS. **Jeu, univers et personnages : DidiKaria.**
 
-Version 0.2 : les deux premières scènes du prologue, « Le matin » et « Le cabinet ». Se déplacer, regarder, changer de forme, interroger, tenir un journal, sauvegarder.
+Version 0.3 : les trois premières scènes du prologue, « Le matin », « Le cabinet » et « Rue des Tilleuls ». Se déplacer, regarder, changer de forme, interroger, tenir un journal, sauvegarder.
 
 | Touche | Action |
 | --- | --- |
 | Pad circulaire ou croix | Se déplacer, choisir |
 | A, ou le bouton tactile | Regarder, continuer |
 | Y, ou le bouton tactile | Changer de forme, une fois appris |
-| X, ou le bouton tactile | Journal, au cabinet |
+| X, ou le bouton tactile | Journal, au cabinet et dans la rue |
+| B | Courir, dans la rue |
+| L et R | Tourner la vue dans la rue ; rapprocher les colonnes de l'énigme |
 | L et R, ou l'écran tactile | Zoomer et déplacer la photographie |
 | START | Pause : sauvegarder, pronom d'Angel, vitesse du texte, retour au titre |
 | START + SELECT | Quitter |
