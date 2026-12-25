@@ -15,5 +15,5 @@ void musique(const char*n){snprintf(voulu,24,"%s",n?n:"");}
 static void remplit(int i){u8*b=bm+i*TB;u32 n=fread(b,1,TB,fm);if(n<TB){rewind(fm);n+=fread(b+n,1,TB-n,fm);}DSP_FlushDataCache(b,TB);memset(&wm[i],0,sizeof wm[i]);wm[i].data_vaddr=b;wm[i].nsamples=TB/4;ndspChnWaveBufAdd(0,&wm[i]);}
 void musiqueMaj(float dt){if(!ok||!bm)return;bool change=strcmp(joue,voulu);vol=borne(vol+(change?-dt*1.2f:dt*.6f),0,.7f);
 	if(change&&vol<=0){ndspChnWaveBufClear(0);ndspChnReset(0);if(fm)fclose(fm);fm=NULL;strcpy(joue,voulu);
-		if(*joue){char p[48];snprintf(p,48,"romfs:/%s.raw",joue);fm=fopen(p,"rb");if(!fm){J("ABSENT %s",p);return;}ndspChnSetInterp(0,NDSP_INTERP_LINEAR);ndspChnSetRate(0,22050);ndspChnSetFormat(0,NDSP_FORMAT_STEREO_PCM16);for(int i=0;i<NB;i++)remplit(i);}}
+		if(*joue){char p[48];snprintf(p,48,"%s.raw",joue);fm=ouvre(p);if(!fm){J("ABSENT %s",p);return;}ndspChnSetInterp(0,NDSP_INTERP_LINEAR);ndspChnSetRate(0,22050);ndspChnSetFormat(0,NDSP_FORMAT_STEREO_PCM16);for(int i=0;i<NB;i++)remplit(i);}}
 	if(fm){volume(0,vol);for(int i=0;i<NB;i++)if(wm[i].status==NDSP_WBUF_DONE){remplit(i);break;}}}

@@ -1,15 +1,20 @@
 // Rendu 3D : repris du moteur d'Angel and the Freezing Memory, séparé du jeu.
 #include "moteur.h"
+#include "maj.h"
+void donneesInit(void){Result r=majInit();(void)r;J("donnees %08lx, mise a jour installee : %d",(unsigned long)r,majPresente);}
+void donneesFin(void){if(majPresente)romfsUnmount("maj");romfsExit();}
+FILE*ouvre(const char*nom){J("ouvre %s",chemin(nom));return majOuvrir(nom);}
+const char*chemin(const char*nom){static char p[256];return majChemin(nom,p,sizeof p);}
 Paquet objets;Camera cam;float temps;
 static DVLB_s*dvlb;static shaderProgram_s prog;static int uVp,uMdl,uLdir,uAmb,uDif,uLpos,uLcol,uTei,uPlus,uFog;
 static C3D_Tex atlas;static C3D_Mtx VP;
 #define DYNMAX 3000
 static Som*dyn[2];static int dynN,dynB;
-void*lire(const char*nom,u32*t,bool lin){char p[80];snprintf(p,80,"romfs:/%s",nom);FILE*f=fopen(p,"rb");if(!f){J("ABSENT %s",nom);if(t)*t=0;return NULL;}
+void*lire(const char*nom,u32*t,bool lin){FILE*f=ouvre(nom);if(!f){J("ABSENT %s",nom);if(t)*t=0;return NULL;}
 	fseek(f,0,SEEK_END);u32 n=ftell(f);rewind(f);char*b=lin?linearAlloc(n):malloc(n+1);
 	if(b){if(fread(b,1,n,f)!=n)J("LECTURE %s",nom);if(!lin)b[n]=0;}else J("MEMOIRE %s",nom);
 	fclose(f);if(t)*t=n;return b;}
-bool paquetLit(Paquet*p,const char*nom){char c[80];snprintf(c,80,"romfs:/%s",nom);FILE*f=fopen(c,"rb");if(!f){J("ABSENT %s",nom);return false;}
+bool paquetLit(Paquet*p,const char*nom){FILE*f=ouvre(nom);if(!f){J("ABSENT %s",nom);return false;}
 	u32 h[2]={0};fread(h,4,2,f);p->nb=h[0];p->m=malloc(h[0]*sizeof(Modele));p->s=linearAlloc(h[1]*sizeof(Som));
 	bool ok=p->m&&p->s&&fread(p->m,sizeof(Modele),h[0],f)==h[0]&&fread(p->s,sizeof(Som),h[1],f)==h[1];fclose(f);
 	if(ok)GSPGPU_FlushDataCache(p->s,h[1]*sizeof(Som));else J("PAQUET %s",nom);return ok;}
@@ -19,7 +24,7 @@ void renduInit(void){
 	u32 t;void*sh=lire("scene.shbin",&t,true);dvlb=DVLB_ParseFile(sh,t);shaderProgramInit(&prog);shaderProgramSetVsh(&prog,&dvlb->DVLE[0]);
 #define U(v,n) v=shaderInstanceGetUniformLocation(prog.vertexShader,n)
 	U(uVp,"vp");U(uMdl,"mdl");U(uLdir,"ldir");U(uAmb,"amb");U(uDif,"dif");U(uLpos,"lpos");U(uLcol,"lcol");U(uTei,"teinte");U(uPlus,"plus");U(uFog,"fogp");
-	FILE*f=fopen("romfs:/atlas.t3x","rb");if(f){Tex3DS_Texture x=Tex3DS_TextureImportStdio(f,&atlas,NULL,false);fclose(f);Tex3DS_TextureFree(x);}C3D_TexSetFilter(&atlas,GPU_LINEAR,GPU_LINEAR);
+	FILE*f=ouvre("atlas.t3x");if(f){Tex3DS_Texture x=Tex3DS_TextureImportStdio(f,&atlas,NULL,false);fclose(f);Tex3DS_TextureFree(x);}C3D_TexSetFilter(&atlas,GPU_LINEAR,GPU_LINEAR);
 	for(int i=0;i<2;i++)dyn[i]=linearAlloc(DYNMAX*sizeof(Som));
 	paquetLit(&objets,"modeles.bin");}
 #define V(u,a,b,c,d) C3D_FVUnifSet(GPU_VERTEX_SHADER,u,a,b,c,d)

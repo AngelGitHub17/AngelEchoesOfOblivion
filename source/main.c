@@ -169,10 +169,11 @@ static void menus_(void){
 static void menus(void){bool p=pause_;int e=etat;menus_();if(p||e!=etat)memset(&In,0,sizeof In);}
 
 int main(void){
-	osSetSpeedupEnable(true);gfxInitDefault();gfxSet3D(true);romfsInit();
+	osSetSpeedupEnable(true);gfxInitDefault();gfxSet3D(true);
 #ifdef AUTOTEST
 	jl=fopen("sdmc:/echoes_test.txt","w");
 #endif
+	donneesInit();
 	C3D_Init(0x80000);C2D_Init(2048);
 	tG=C3D_RenderTargetCreate(240,400,GPU_RB_RGBA8,GPU_RB_DEPTH24_STENCIL8);tD=C3D_RenderTargetCreate(240,400,GPU_RB_RGBA8,GPU_RB_DEPTH24_STENCIL8);C3D_RenderTargetSetOutput(tG,GFX_TOP,GFX_LEFT,DTF);C3D_RenderTargetSetOutput(tD,GFX_TOP,GFX_RIGHT,DTF);tB=C2D_CreateScreenTarget(GFX_BOTTOM,GFX_LEFT);
 	renduInit();persoInit();interfaceInit();sonInit();textesLit("textes/prologue.txt");actionTexte=action;
@@ -192,4 +193,4 @@ int main(void){
 		for(int o=0;o<(sl>0?2:1);o++){C3D_RenderTarget*c=o?tD:tG;C3D_RenderTargetClear(c,C3D_CLEAR_ALL,0x180D1CFF,0);C3D_FrameDrawOn(c);scene3D(o?iod:-iod);C2D_Prepare();C2D_SceneTarget(c);C3D_AlphaBlend(GPU_BLEND_ADD,GPU_BLEND_ADD,GPU_SRC_ALPHA,GPU_ONE_MINUS_SRC_ALPHA,GPU_ONE,GPU_ONE_MINUS_SRC_ALPHA);haut2D();C2D_Flush();}
 		C2D_Prepare();ecranBas();C3D_FrameEnd(0);
 	}
-	sonFin();C2D_Fini();C3D_Fini();romfsExit();gfxExit();return 0;}
+	sonFin();C2D_Fini();C3D_Fini();donneesFin();gfxExit();return 0;}

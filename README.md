@@ -2,7 +2,7 @@
 
 JRPG au tour par tour pour Nintendo 3DS. **Jeu, univers et personnages : DidiKaria.**
 
-Version 0.1 : la première scène du prologue, « Le matin ». Se déplacer, regarder, changer de forme, lire les dialogues.
+Version 0.1.1 : la première scène du prologue, « Le matin ». Se déplacer, regarder, changer de forme, lire les dialogues.
 
 | Touche | Action |
 | --- | --- |
@@ -16,10 +16,19 @@ Version 0.1 : la première scène du prologue, « Le matin ». Se déplacer, reg
 
 Avec devkitARM (ou l'image Docker `devkitpro/devkitarm`) :
 
-    make donnees        # images, modèles, sons : python3, numpy, pillow, fonttools
-    make                # build/echoes.3dsx
-    cia/faire_cia.sh    # build/echoes.cia : makerom et bannertool nécessaires
-    make TEST=1         # un robot joue la scène et note tout dans sdmc:/echoes_test.txt
+    make donnees             # images, modèles, sons : python3, numpy, pillow, fonttools
+    make                     # build/echoes.3dsx
+    make TEST=1              # un robot joue la scène et note tout dans sdmc:/echoes_test.txt
+
+## Publier une version
+
+NounoursStore trouve les releases de ce dépôt toute seule. Le numéro se change à un seul endroit : le fichier `VERSION`.
+
+- **Petite mise à jour (le cas normal)** : changer `VERSION`, `make`, puis `cia/faire_cia.sh maj`. Publier la release `vX` avec le fichier `-maj.cia`, sans changer son nom.
+- **Nouveau jeu complet**, si la mise à jour dépasse la moitié du jeu : `cia/faire_cia.sh base`, publier le `.cia` et garder `base-X.json` dans le dépôt.
+
+Ne jamais changer l'`UniqueId` de `cia/jeu.rsf`. Dans le code, ouvrir les fichiers avec `ouvre()`, `lire()` ou `chemin()`, jamais avec `romfs:/`.
+Outils et méthode : `paquet3ds.py` et `source/maj.h` viennent de NounoursStore.
 
 ## Où se trouve quoi
 

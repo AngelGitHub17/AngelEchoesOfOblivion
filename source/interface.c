@@ -1,7 +1,7 @@
 // Écrans 2D : textes, cadres, portraits, bulle de dialogue.
 #include "moteur.h"
 static C2D_SpriteSheet shLogo,shPort;static C2D_Font police,grande;static C2D_TextBuf tb;
-void interfaceInit(void){shLogo=C2D_SpriteSheetLoad("romfs:/logo.t3x");shPort=C2D_SpriteSheetLoad("romfs:/portraits.t3x");police=C2D_FontLoad("romfs:/pixel.bcfnt");grande=C2D_FontLoad("romfs:/dialogue.bcfnt");tb=C2D_TextBufNew(4096);if(!shLogo||!shPort||!police||!grande)J("INTERFACE incomplete");}
+void interfaceInit(void){shLogo=C2D_SpriteSheetLoad(chemin("logo.t3x"));shPort=C2D_SpriteSheetLoad(chemin("portraits.t3x"));police=C2D_FontLoad(chemin("pixel.bcfnt"));grande=C2D_FontLoad(chemin("dialogue.bcfnt"));tb=C2D_TextBufNew(4096);if(!shLogo||!shPort||!police||!grande)J("INTERFACE incomplete");}
 void interfaceImage(void){C2D_TextBufClear(tb);}
 // Chaque police est dessinée à sa taille exacte : une lettre floue se lit mal sur une 3DS.
 // Taille 1 : interface. Taille 2 : dialogues, boutons.

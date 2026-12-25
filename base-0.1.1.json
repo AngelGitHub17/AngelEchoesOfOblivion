@@ -1,0 +1,26 @@
+{
+ "fichiers": {
+  "atlas.t3x": "4ddf71b63247a4cd5c1783c69e0d562ddd70c3924800ecbdbf28461e11eef053",
+  "dialogue.bcfnt": "76766242ccb23dfca481d91fb730f7a098f3b680459dc61d217210e8bb04a041",
+  "lieux/appartement.bin": "200850018e4a29ac41e3a4c6941d2135cf6523ac5d430827035d40cc21194614",
+  "lieux/appartement.txt": "4390c665eb28a844ccb86f577b17428f371ac22305465d530b0ef91fd2762732",
+  "logo.t3x": "5e7446bf6a7335c0ecf78c3a4bdc117b69eb3bf1e7f68752b82a3a44e91d079c",
+  "matin.raw": "a67abe12d52b4a9533b86a0e0ae00c2cb6d19e14ddb59f83d8076c46c69aedeb",
+  "modeles.bin": "69d7ad6f5b8ea670275a5927a737a03be549fff1d25f7ee77b6048605e24e711",
+  "pixel.bcfnt": "8cd4bb653cbd5b8aeedb409331d9ac4d08a06128e25450e987e7b5901cf94779",
+  "portraits.t3x": "80333b832a98d248ac9a83a4aad146ea9d212fc39576ffbe5cdae0c3aa0b2328",
+  "s_bip.raw": "b7d5bcdd737d9dc207d8d1436b74e5437f328586675672512e2630b3281c1b35",
+  "s_forme.raw": "62c5e5d45e985ab26fd097696b01cc14d1381556eae3e61bac88624658d70fe0",
+  "s_page.raw": "0e94e6779d7c9ea6de35db0a5c4406a4670bd73b6c357cf358e599ab4a42f720",
+  "s_pas.raw": "4dc7deb40771190dc5a3f66b29a6b1a0b624bacf5d04cb5938af1af6b729ae12",
+  "s_porte.raw": "7f4b45446a6cfec8ade910ff6396bce3175b467a6e1ff15074d284e8cd0ff030",
+  "s_tasse.raw": "120795b4e608522adca73945d030818fb1f2a85c473d441d8e5a3af4472aab87",
+  "s_valide.raw": "57c78e973dbb3ad727174d1407d3bbbcdfc14afa9d3e823f8291b407db4dc75e",
+  "scene.shbin": "28e646e41af00db0d19ebd6aa7e11ffb12c96c6059ce626dc4d8f54d44fb376b",
+  "textes/prologue.txt": "f56672e37701d03628fb65aec8f7fd459b26ab91ebc766d28a93d8719c698d23",
+  "titre.raw": "36cff8899cdea34d75da4195366ee6a77b09733600b446711666ea5db2ff0da6"
+ },
+ "id": "0F8A3E00",
+ "numero": 10011,
+ "version": "0.1.1"
+}

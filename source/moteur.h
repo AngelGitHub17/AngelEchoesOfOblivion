@@ -10,7 +10,9 @@
 #include <stdarg.h>
 #include <math.h>
 #include "genere.h"
-#define VERSION "0.1"
+#ifndef VERSION
+#error "VERSION vient du fichier VERSION, par le Makefile"
+#endif
 #define PI 3.14159265f
 static inline float borne(float v,float a,float b){return v<a?a:v>b?b:v;}
 static inline float mix(float a,float b,float t){return a+(b-a)*t;}
@@ -22,6 +24,10 @@ void J(const char*f,...);          // journal du test automatique
 #else
 #define J(...) ((void)0)
 #endif
+// Tous les fichiers du jeu passent par ici : ceux d'une mise à jour installée passent avant ceux du jeu de base (maj.h).
+// maj.h garde son état dans chaque .c qui l'inclut : seul rendu.c doit l'inclure.
+void donneesInit(void);void donneesFin(void);
+FILE*ouvre(const char*nom);const char*chemin(const char*nom);
 void*lire(const char*nom,u32*taille,bool lineaire);
 
 // ---------------------------------------------------------------- rendu.c
