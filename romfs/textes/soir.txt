@@ -1,0 +1,85 @@
+# PROLOGUE, scènes 5 et 6 : Ailleurs, Nox ; Le soir. Répliques validées par DidiKaria ; les observations du soir (manuscrit, fenêtre) et les liaisons sont une PROPOSITION.
+
+[nox_porte]
+@plan loin
+|0|Un couloir long, sans fenêtre. Au milieu, une porte qui n’est fixée à rien.
+@plan nox
+|0|Nox la regarde comme on regarde un invité en retard.
+
+[nox_impoli]
+Nox|3|Voilà qui est impoli.
+
+[nox_encore]
+|0|Quelque chose est écrit au bas de la porte.
+@serieux
+Nox|0|…Encore vous.
+
+[soir_entree]
+@plan verre
+|0|Le fragment est sur la table, sous un verre retourné. Elior a posé une barrière sur le verre, puis une autre sur la barrière.
+@plan libre
+
+[soir_manuscrit]
+|0|« Chapitre 12. » Une phrase de plus qu’au matin. Elle est barrée.
+Angel|0|Il a avancé. Puis il a changé d’avis.
++vu_soir_manuscrit=1
+
+[soir_fenetre]
+|0|Les toits, la lune, quelques fenêtres allumées.
+Elior|0|Personne ne nous a suivis.
+Angel|3|Tu as vérifié.
+Elior|0|Quatre fois.
++vu_soir_fenetre=1
+
+[soir_table]
+@plan table
+Angel|3|Trois barrières pour un caillou.
+@plan elior
+Elior|0|Deux.
+@barriere
+|0|Il en ajoute une.
+Elior|0|Trois.
+@plan angel
+Angel|2|Est-ce que j’ai déjà oublié quelque chose ? Quelque chose d’important ?
+@plan elior
+Elior|0|Mon anniversaire. Deux fois.
+@plan angel
+Angel|2|Elior.
+@plan elior
+Elior|2|…Si c’est arrivé, je ne l’ai pas vu. Et ça me plaît encore moins qu’à toi.
+@assis
+|0|Il s’assoit près {de lui|d’elle}. Leurs épaules se touchent.
+Elior|0|Si un matin tu ne sais plus qui je suis, je te préviens : je me représenterai. En étant très agaçant.
+Angel|3|Alors je te reconnaîtrai tout de suite.
+
+[soir_appel]
+@sonne
+|0|Le téléphone sonne. C’est Hélène.
+?appel_verite|Lui dire la vérité
+?appel_attendre|Attendre d’en savoir plus
+
+[appel_verite]
++choix_helene=1
++note_verite=1
+@decroche
+Angel|0|La boutique existe. Et elle a brûlé. Les deux.
+Hélène|3|Alors personne n’est fou. Merci.
+
+[appel_attendre]
++choix_helene=2
++note_attendre=1
+@decroche
+Angel|0|J’ai une piste. Donnez-moi un peu de temps.
+Hélène|0|Vous avez trouvé quelque chose. Je l’entends.
+
+[appel_fin]
+Angel|0|Prévenez votre frère. Je vous rappelle tous les deux demain.
+@silence
+|0|Un silence, trop long.
+Hélène|0|Quel frère ?
+
+[soir_photo]
+|0|Angel regarde la photographie. La mère, Hélène, la boutique.
+@glisse
+|0|À droite, une place vide, juste assez large pour quelqu’un.
++note_frere=1

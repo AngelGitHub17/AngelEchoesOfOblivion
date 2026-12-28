@@ -1,7 +1,7 @@
 // Ce que les scènes du jeu partagent.
 #pragma once
 #include "moteur.h"
-enum{TITRE,PARTIES,PRONOM,CINE,JEU,SORTIE,CAB,RUE,BOUL,FIN};
+enum{TITRE,PARTIES,PRONOM,CINE,JEU,SORTIE,CAB,RUE,BOUL,SOIR,FIN};
 typedef struct{float x,z;bool a,b,x_,y,l,r,start,haut,bas,gauche,droite,touche,tient,lt,rt,bt;int tx,ty;}Entrees;
 extern Entrees In;extern int etat;extern float tEtat,noir,noirBut;extern bool camVite,pause_,journal_;
 extern Perso A,E_;
@@ -34,6 +34,9 @@ void boulHaut(void);void boulBas(void);void boulMenus(void);bool boulAction(cons
 // le combat : combat.c
 extern Perso clients[3];extern float stabilite;
 bool combatOn(void);void combatDebut(void(*fin)(void));void combatJoue(float dt);void combatMenus(void);void combatCamera(Camera*c);int combatCadrage(void);void combatLueurs(void);void combatHaut(void);void combatBas(void);void combatRobot(void);
+// scènes 5 et 6 : soir.c
+void couloirEntre(void);void soirEntre(void);void soirJoue_(float dt);void soirCamera(Camera*c);void soirOmbres(void(*ombre)(float,float,float));void soirLueurs(void);void soirDessine(void);void soirAmbiance(float dt);
+void soirHaut(void);void soirBas(void);bool soirAction(const char*a);void soirRobot(void);void porteFermee(void);
 // sauvegardes : sauve.c
 typedef struct{bool pleine;int scene,minutes,pronom;}Resume;
 extern int partie;                                   // emplacement en cours, 0 à 2

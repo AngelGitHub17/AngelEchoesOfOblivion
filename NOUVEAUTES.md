@@ -2,6 +2,18 @@
 
 Une partie par version : son texte devient celui de la release.
 
+## 0.5
+Le prologue est complet, du matin au soir.
+
+- « Ailleurs » : un couloir sans fenêtre, une porte qui n'est fixée à rien, et Nox
+- « Le soir » : l'appartement de nuit, à explorer avant de s'asseoir à la table
+- Un premier choix, dont le jeu se souviendra au chapitre 1
+- Deux nouvelles musiques, trois nouvelles notes dans le journal
+- Les « ? » et « ! » ne partent plus seuls à la ligne
+- Une partie terminée en 0.4 reprend directement à la suite
+
+Jeu complet, à installer par-dessus l'ancienne version. Les sauvegardes sont gardées.
+
 ## 0.4
 La quatrième scène du prologue, « Le fragment » : le numéro 12 existe, par morceaux. Et le premier combat du jeu.
 

@@ -1,9 +1,10 @@
 // Écrans 2D : textes, cadres, portraits, bulle de dialogue.
 #include "moteur.h"
-int tenueAngel;static C2D_SpriteSheet shLogo,shPort,shCab,shRue;static C2D_Font police,grande;static C2D_TextBuf tb;
+int tenueAngel;static C2D_SpriteSheet shLogo,shPort,shCab,shRue,shNox;static C2D_Font police,grande;static C2D_TextBuf tb;
 void interfaceInit(void){shLogo=C2D_SpriteSheetLoad(chemin("logo.t3x"));shPort=C2D_SpriteSheetLoad(chemin("portraits.t3x"));police=C2D_FontLoad(chemin("pixel.bcfnt"));grande=C2D_FontLoad(chemin("dialogue.bcfnt"));tb=C2D_TextBufNew(4096);if(!shLogo||!shPort||!police||!grande)J("INTERFACE incomplete");}
 void portraitsCabinet(void){if(!shCab)shCab=C2D_SpriteSheetLoad(chemin("portraits_cabinet.t3x"));if(!shCab)J("PORTRAITS absents");}
 void portraitsRue(void){portraitsCabinet();if(!shRue)shRue=C2D_SpriteSheetLoad(chemin("portraits_rue.t3x"));if(!shRue)J("PORTRAITS rue absents");}
+void portraitsNox(void){if(!shNox)shNox=C2D_SpriteSheetLoad(chemin("portraits_nox.t3x"));if(!shNox)J("PORTRAIT de Nox absent");}
 void interfaceImage(void){C2D_TextBufClear(tb);}
 // Chaque police est dessinée à sa taille exacte : une lettre floue se lit mal sur une 3DS.
 // Taille 1 : interface. Taille 2 : dialogues, boutons.
@@ -14,7 +15,7 @@ void txt(float x,float y,float e,u32 c,int al,float lw,const char*f,...){char b[
 void rect(float x,float y,float w,float h,u32 c){C2D_DrawRectSolid(x,y,.5f,w,h,c);}
 void cadre(float x,float y,float w,float h,u32 f,u32 b){rect(x+2,y,w-4,h,b);rect(x,y+2,w,h-4,b);rect(x+2,y+2,w-4,h-4,f);}
 // rangée du visage ; +16 : deux humeurs seulement, +32 : moitié droite de la planche
-static int visage(const char*q,int forme,C2D_SpriteSheet*f){if(shRue){*f=shRue;if(!strcmp(q,"Le fleuriste"))return 1+16;if(!strcmp(q,"Le facteur"))return 1+48;if(!strcmp(q,"La petite fille"))return 2+16;if(!strcmp(q,"La vieille dame"))return 2+48;if(!strcmp(q,"Angel")&&tenueAngel&&forme)return 0;}*f=shPort;if(!strcmp(q,"Elior"))return 2;if(!strcmp(q,"Angel")){if(!tenueAngel||forme)return forme;*f=shCab;return 0;}*f=shCab;return !strcmp(q,"Hélène")?1:!strcmp(q,"Paul")?2:-1;}
+static int visage(const char*q,int forme,C2D_SpriteSheet*f){if(!strcmp(q,"Nox")){*f=shNox;return 0;}if(shRue){*f=shRue;if(!strcmp(q,"Le fleuriste"))return 1+16;if(!strcmp(q,"Le facteur"))return 1+48;if(!strcmp(q,"La petite fille"))return 2+16;if(!strcmp(q,"La vieille dame"))return 2+48;if(!strcmp(q,"Angel")&&tenueAngel&&forme)return 0;}*f=shPort;if(!strcmp(q,"Elior"))return 2;if(!strcmp(q,"Angel")){if(!tenueAngel||forme)return forme;*f=shCab;return 0;}*f=shCab;return !strcmp(q,"Hélène")?1:!strcmp(q,"Paul")?2:-1;}
 void portrait(float x,float y,float t,const char*qui,int forme,int hum,bool parle){
 	C2D_SpriteSheet f;int r=visage(qui,forme,&f);if(r<0||!f)return;C2D_Image i=C2D_SpriteSheetGetImage(f,0);Tex3DS_SubTexture s=*i.subtex;float w=(s.right-s.left)/8,h=(s.bottom-s.top)/4;int c=(int)borne(hum,0,r&16?1:3)*2+parle+(r&32?4:0);r&=15;
 	s.left+=w*c;s.right=s.left+w;s.top+=h*r;s.bottom=s.top+h;s.width=s.height=128;C2D_Image k={i.tex,&s};C2D_DrawImageAt(k,x,y,.5f,NULL,t/128,t/128);}
@@ -30,6 +31,6 @@ void bulle(int forme){
 	// les mots pas encore dits passent à la ligne au bon endroit : on dessine le mot en cours seulement s'il tient en entier
 	static char mis[340];static int fait=-1;static char src[320];
 	if(fait!=D.n||strcmp(src,D.t)){strcpy(src,D.t);strcpy(mis,D.t);fait=D.n;float large=perso?282:356;int deb=0,esp=-1;
-		for(int i=0;;i++){char c=mis[i];if(c==' '||!c){mis[i]=0;C2D_Text t;float w,h;C2D_TextFontParse(&t,grande,tb,mis+deb);C2D_TextGetDimensions(&t,exacte(grande),exacte(grande),&w,&h);mis[i]=c;if(w>large&&esp>=0){mis[esp]='\n';deb=esp+1;}esp=i;if(!c)break;}}}
+		for(int i=0;;i++){char c=mis[i];if((c==' '&&!strchr("?!:;",mis[i+1])&&strncmp(mis+i+1,"»",2)&&!(i>1&&!strncmp(mis+i-2,"«",2)))||!c){mis[i]=0;C2D_Text t;float w,h;C2D_TextFontParse(&t,grande,tb,mis+deb);C2D_TextGetDimensions(&t,exacte(grande),exacte(grande),&w,&h);mis[i]=c;if(w>large&&esp>=0){mis[esp]='\n';deb=esp+1;}esp=i;if(!c)break;}}}
 	memcpy(b,mis,n);b[n]=0;txt(x0,174,2,nom?COUL(255,246,236,255):COUL(226,206,190,255),GAUCHE,0,"%s",b);
 	if(D.a>=D.n&&!D.nc&&fmodf(temps,.8f)<.5f)C2D_DrawTriangle(378,224,OR,388,224,OR,383,230,OR,.5f);}

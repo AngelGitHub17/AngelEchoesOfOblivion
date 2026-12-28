@@ -79,7 +79,7 @@ static void examine(const char*id){
 void rueJoue(float dt){
 	int e=var("rue");Pose p;const Pose*q=NULL;
 	if((tVelo-=dt)<0){tVelo=hasard(11,22);if(e<CEDE)son(S_VELO,.30f);}
-	if(finie&&noir>=1){finie=false;if(e==CEDE){boulEntre();return;}varMet("scene",5);sauve();va(FIN);noirBut=0;musique("matin");return;}
+	if(finie&&noir>=1){finie=false;if(e==CEDE){boulEntre();return;}couloirEntre();return;}
 	if(e==ARRIVEE&&!D.on&&tEtat>1.4f&&noir<.2f)dialogue("rue_arrivee",finArrivee);
 	if(e==CEDE&&!D.on&&!finie&&tEtat>1.2f&&noir<.2f&&!tCede)dialogue("mur_pousse",finPousse);
 	if(e==DEHORS&&!D.on&&!finie&&tEtat>1.6f&&noir<.2f)dialogue("mur_froid",finPousse);

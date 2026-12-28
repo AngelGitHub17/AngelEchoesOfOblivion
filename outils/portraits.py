@@ -48,3 +48,10 @@ for rang,col,q,veste,chemise,hum in((0,0,an,(112,34,56),(240,236,244),("neutre",
         for b in(0,2):
             x=P.portrait(q,e_,0,b,k=P.K*4//3 if isinstance(P.K,int) else P.K); x=x[0] if isinstance(x,tuple) else x; im.paste(x.convert("RGB").resize((128,128),Image.LANCZOS),((col+i*2+b//2)*128,rang*128))
 im.save(R+"/gfx/portraits_rue.png")
+
+# --- version 0.5 : Nox, tel que le jeu DS le dessine (fiche de DidiKaria)
+im=Image.new("RGB",(1024,512)); q=PS["Nox"]
+for i,e_ in enumerate(("neutre","colere","inquiet","sourire")):
+    for b in(0,2):
+        x=P.portrait(q,e_,0,b,k=P.K*4//3 if isinstance(P.K,int) else P.K); x=x[0] if isinstance(x,tuple) else x; im.paste(x.convert("RGB").resize((128,128),Image.LANCZOS),((i*2+b//2)*128,0))
+im.save(R+"/gfx/portraits_nox.png")

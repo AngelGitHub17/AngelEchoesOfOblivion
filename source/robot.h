@@ -5,6 +5,8 @@ static void robot(void){
 	if(AUTOTEST==3&&etat==TITRE&&tEtat>2&&!*lieuV&&!fini){static bool f;if(!f){f=true;varsVide();varMet("scene",3);varMet("vitesse",80);vitesseTexte=80;noir=1;J("robot : droit dans la rue");rueEntre();}return;}
 	if(AUTOTEST==4&&etat==TITRE&&tEtat>2&&!*lieuV&&!fini){static bool f;if(!f){f=true;varsVide();varMet("scene",4);varMet("rue",3);varMet("vitesse",80);vitesseTexte=80;noir=1;J("robot : droit au mur");rueReprend();}return;}
 	if(AUTOTEST==5&&etat==TITRE&&tEtat>2&&!*lieuV&&!fini){static bool f;if(!f){f=true;varsVide();varMet("scene",4);varMet("rue",4);varMet("boul",2);varMet("note_boul",1);varMet("vitesse",80);vitesseTexte=80;noir=1;J("robot : reprise au combat");boulEntre();}return;}
+	if(AUTOTEST==6&&etat==TITRE&&tEtat>2&&!*lieuV&&!fini){static bool f;if(!f){f=true;varsVide();varMet("scene",5);varMet("forme",1);varMet("vitesse",80);vitesseTexte=80;noir=1;J("robot : droit au couloir");couloirEntre();}return;}
+	if(etat==SOIR&&!D.on){soirRobot();return;}
 	if(etat==BOUL&&!D.on){boulRobot();return;}
 	if(etat==TITRE&&tEtat>3){if(fini<2)In.a=true;return;}
 	if(etat==PARTIES){static int t;if(++t%40==0)In.a=true;return;}

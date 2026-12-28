@@ -70,7 +70,7 @@ void persoDessine(Perso*p,float echelle);
 bool persoVers(Perso*p,float x,float z,float v,float dt);
 
 // ---------------------------------------------------------------- son.c
-enum{S_BIP,S_VALIDE,S_PAGE,S_PAS,S_FORME,S_TASSE,S_PORTE,S_TEL,S_VELO,S_RESOUT,S_CORDE,S_COUP,S_SORT,S_BARRIERE,S_SUIE,S_ETEINT,S_FRAGMENT,S_NB};
+enum{S_BIP,S_VALIDE,S_PAGE,S_PAS,S_FORME,S_TASSE,S_PORTE,S_TEL,S_VELO,S_RESOUT,S_CORDE,S_COUP,S_SORT,S_BARRIERE,S_SUIE,S_ETEINT,S_FRAGMENT,S_DECLIC,S_SONNE,S_NB};
 void sonInit(void);void sonFin(void);void son(int s,float v);
 void musique(const char*nom);void musiqueMaj(float dt);
 
@@ -102,7 +102,7 @@ void interfaceInit(void);void interfaceImage(void);
 void txt(float x,float y,float e,u32 c,int al,float largeur,const char*f,...);
 void rect(float x,float y,float w,float h,u32 c);void cadre(float x,float y,float w,float h,u32 fond,u32 bord);
 extern int tenueAngel;                              // 0 : à la maison, 1 : en tailleur
-void portraitsCabinet(void);void portraitsRue(void);
+void portraitsCabinet(void);void portraitsRue(void);void portraitsNox(void);
 void portrait(float x,float y,float t,const char*qui,int forme,int hum,bool parle);
 void logo(float x,float y,float e,float opacite);
 void bulle(int forme);                               // dialogue de l'écran du haut

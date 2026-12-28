@@ -197,4 +197,8 @@ def limite():
             t=.5+e-(i+.5)/n; f=min(1,max(0,t/.20)); f=f*f*(3-2*f); a[j,i]=(int(66+189*f),int(48+207*f),int(44+211*f),int(255*min(1,max(0,.5+t*64))))
     return Image.fromarray(a)
 limite().save(R+"/gfx/suie.png")
+# --- version 0.5 : Nox (fiche du jeu DS : peau très pâle, yeux violet presque noirs, sourire élégant)
+PEAU=(242,228,232,255); YN=((74,30,96),)*2
+case("v_nox",visage(YN,(168,166,184),(222,222,234))); case("v_nox_n",visage(YN,(168,166,184),(222,222,234),sourire=False)); case("v_nox_f",visage(YN,(168,166,184),(222,222,234),ferme=1))
+PEAU=(255,224,208,255)
 atlas.save(R+"/gfx/atlas.png")

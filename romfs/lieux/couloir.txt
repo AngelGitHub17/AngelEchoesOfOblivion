@@ -1,0 +1,11 @@
+# Le couloir de Nox. Écrit par outils/nox.py
+nom Ailleurs
+taille 3.60 30.00
+plan loin -1 10 1.80 1.55 23.50 1.80 1.20 13.00 32
+plan nox -1 10 2.55 1.62 13.70 1.18 1.60 15.10 34
+plan touche -1 10 2.95 1.62 15.60 1.55 1.30 13.20 42
+plan marche -1 10 1.95 1.50 20.40 1.72 1.24 14.00 36
+plan bas -1 10 3.05 0.55 14.05 1.75 0.98 13.45 48
+plan fin -1 10 2.78 1.02 13.22 1.62 1.00 13.32 40
+point nox 1.15 15.20 3.0
+point porte 1.80 13.00 0

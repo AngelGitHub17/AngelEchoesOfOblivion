@@ -45,8 +45,9 @@ pl=[]
 def plaque(im,x0,y0,x1,y1,z):
     q=M(); a,b,c,e=(x0,y0,z),(x1,y0,z),(x1,y1,z),(x0,y1,z); q.tri(a,b,c,(0,0),(1,0),(1,1),(1,1,1)); q.tri(a,c,e,(0,0),(1,1),(0,1),(1,1,1)); t=np.array(im).astype(np.float32)/255; pl.extend((t,x) for x in q.t)
 plaque(en,-2.55,2.38,2.55,2.92,.165); plaque(nu,.62,2.02,.90,2.30,.165)
-# la mère au milieu, Hélène à gauche, Paul à droite
-sc.add(corps("g_",.80,.02,.95,0,dict(ap=(.50,.45),ar=(.16,.16),ae=(1.35,1.40),hz=.02))); sc.add(corps("h_",.86,-.74,1.00,.22,dict(ap=(.10,.05),ar=(.62,.14),ae=(.35,.25),hz=-.10,hy=-.1))); sc.add(corps("p_",.93,.82,.98,-.20,dict(ap=(.05,.12),ar=(.12,.58),ae=(.25,.35),hz=.08,hy=.1)))
+# la mère au milieu, Hélène à gauche, Paul à droite. Le soir, sa place est vide.
+import sys; SOIR="soir" in sys.argv
+sc.add(corps("g_",.80,.02,.95,0,dict(ap=(.50,.45),ar=(.16,.16),ae=(1.35,1.40),hz=.02))); sc.add(corps("h_",.86,-.74,1.00,.22,dict(ap=(.10,.05),ar=(.62,.14),ae=(.35,.25),hz=-.10,hy=-.1))); SOIR or sc.add(corps("p_",.93,.82,.98,-.20,dict(ap=(.05,.12),ar=(.12,.58),ae=(.25,.35),hz=.08,hy=.1)))
 ciel=Image.new("RGB",(8,8),(180,206,226)); im=rendu([(A_,x) for x in sc.t]+pl,(.05,1.62,6.1),(.04,1.42,0),34,ciel)
 # tirage : bord blanc, couleurs un peu passées, grain
-a=np.array(im).astype(np.float32); yy,xx=np.mgrid[0:Hh,0:W]; v=1-.22*np.clip(np.hypot((xx-W/2)/(W/2),(yy-Hh/2)/(Hh/2))-.55,0,1); a=(a*.90+np.array([26,18,10]))*v[...,None]+np.random.RandomState(3).normal(0,2.4,(Hh,W,1)); im=Image.fromarray(np.clip(a,0,255).astype('uint8')); o=Image.new("RGB",(W,Hh),(246,241,230)); o.paste(im.resize((W-44,Hh-52),Image.LANCZOS),(22,20)); o.save(R+"/gfx/photo.png"); print("photo dessinée")
+a=np.array(im).astype(np.float32); yy,xx=np.mgrid[0:Hh,0:W]; v=1-.22*np.clip(np.hypot((xx-W/2)/(W/2),(yy-Hh/2)/(Hh/2))-.55,0,1); a=(a*.90+np.array([26,18,10]))*v[...,None]+np.random.RandomState(3).normal(0,2.4,(Hh,W,1)); im=Image.fromarray(np.clip(a,0,255).astype('uint8')); o=Image.new("RGB",(W,Hh),(246,241,230)); o.paste(im.resize((W-44,Hh-52),Image.LANCZOS),(22,20)); o.save(R+("/gfx/photo_soir.png" if SOIR else "/gfx/photo.png")); print("photo dessinée")

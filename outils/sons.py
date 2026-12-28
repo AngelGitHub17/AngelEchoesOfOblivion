@@ -162,3 +162,32 @@ t=T_(.9); sfx("s_barriere",sum(np.sin(2*np.pi*f(n)*t+i)*np.exp(-t*(3+i)) for i,n
 t=T_(1.6); sfx("s_suie",filtre(rng.randn(len(t)),.03+.05*np.sin(np.pi*t/1.6))*np.sin(np.pi*t/1.6)*3+(rng.rand(len(t))>.9975)*rng.uniform(-1,1,len(t))*np.sin(np.pi*t/1.6)*1.1+.5*np.sin(2*np.pi*42*t)*np.sin(np.pi*t/1.6),.8)
 t=T_(.45); sfx("s_eteint",np.sin(2*np.pi*(1900*t))*np.exp(-t*90)*.5+np.sin(2*np.pi*(180*t-150*t*t))*np.exp(-t*12)+filtre(rng.randn(len(t)),.1+0*t)*np.exp(-t*24),.7)
 t=T_(2.2); sfx("s_fragment",sum(np.sin(2*np.pi*f(n)*t)*np.exp(-np.maximum(0,t-i*.17)*2.0)*(t>i*.17) for i,n in enumerate((93,92,88,81)))*(1+.25*np.sin(2*np.pi*6*t)),.42)
+
+# --- version 0.5 : « Sans fenêtre », le couloir de Nox ; « Onze pas, le soir », le thème du matin ralenti
+def couloir():
+    L_=48; n_=int(L_*F); t=np.arange(n_)/F; ev=[]; w=lambda k: 2*np.pi*k/L_
+    b=np.zeros(n_)
+    for h,a in((27.5,.9),(41.25,.5),(55,.45),(58.27,.16),(82.5,.12)): b+=a*np.sin(2*np.pi*round(h*L_)/L_*t+1.2*np.sin(w(3)*t+h))*(.7+.3*np.sin(w(5)*t+h))
+    ev.append((0,b*.20,.5))
+    for i,(n,q) in enumerate(((81,.3),(80,.7),(76,.35),(77,.65),(69,.4),(68,.6))): ev.append((3+i*8+(i%2)*1.5,cordes(n,5,.020,2.6),q))
+    for i,n in enumerate((45,44,45,40)): ev.append((1+i*12,piano(n,5,.42),.45))
+    ecrit("couloir",boucle(L_,ev,4.5,.5),.62); vers_ima("couloir")
+couloir()
+def soir():
+    q=60/52; ev=[]; pr=P1+P1[:7]+[(41,[57,60,65])]
+    for m,(b,ac) in enumerate(pr):
+        t0=m*4*q; ev.append((t0,piano(b,4*q,.40),.36)); ev.append((t0+2*q,piano(ac[0],2*q,.26),.42)); ev.append((t0+3*q,piano(ac[2],1.5*q,.24),.48))
+        for n in [b+12]+ac: ev.append((t0,cordes(n,4*q,.015,1.6),.6 if n>58 else .4))
+    t=0
+    for n,d in M1:
+        if n: ev.append((t*q+rng.uniform(0,.02),piano(n,d*q,.46),.55)); ev.append((t*q+.01,boite_m(n+12,d*q,.030),.62))
+        t+=d
+    assert t>=32,t; k=32
+    for n,d in((0,1),(72,1),(77,1),(76,1),(74,3),(0,1),(70,1),(74,1),(77,2),(76,3),(0,1),(0,1),(72,1),(76,2),(77,3),(0,1),(70,2),(67,2),(65,4)):
+        if n: ev.append((k*q,piano(n,d*q,.42),.55))
+        k+=d
+    assert k==64,k; ecrit("soir",boucle(64*q,ev,3.6,.36),.70); vers_ima("soir")
+soir()
+t=T_(.30); c_=lambda d,h,a: a*np.sin(2*np.pi*h*np.maximum(0,t-d))*np.exp(-np.maximum(0,t-d)*70)*(t>=d)
+sfx("s_declic",c_(0,2300,.7)+c_(.075,1500,1)+c_(.075,320,1.1)+.5*filtre(rng.randn(len(t)),.5+0*t)*np.exp(-np.abs(t-.078)*160),.8)
+t=T_(1.9); g_=((t<.75)|((t>.95)&(t<1.7)))*1.; g_=np.convolve(g_,np.ones(90)/90,'same'); sfx("s_sonne",g_*(np.sin(2*np.pi*1180*t)+.7*np.sin(2*np.pi*1490*t)+.3*np.sin(2*np.pi*2960*t))*(.55+.45*np.sign(np.sin(2*np.pi*21*t))),.42)

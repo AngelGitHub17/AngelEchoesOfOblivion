@@ -87,9 +87,11 @@ c=M(); cone(9,.036,0,.085,"blanc",(.97,.95,.92),r1=.05,m=c); cone(9,.044,.078,.0
 # table ronde, deux chaises, tapis
 s.quad((3.9,.012,4.75),(6.5,.012,4.75),(6.5,.012,2.55),(3.9,.012,2.55),"tapis",(.95,.95,.95))
 cone(12,.52,.70,.75,"bois",BOISC,5.2,3.65,r1=.54,m=s,haut=True); cone(6,.05,0,.70,"bois",BOISF,5.2,3.65,r1=.05,m=s); cone(8,.24,0,.05,"bois",BOISF,5.2,3.65,r1=.20,m=s,haut=True); obst.append((4.78,3.23,5.62,4.07))
+base=s; s=M(); ob0=len(obst)                       # à part : ce qui change entre le matin et le soir
 chaise(4.45,3.65,math.pi/2,(.36,.46,.50)); chaise(5.95,3.65,-math.pi/2,(.36,.46,.50))
 cone(8,.06,.75,.95,"blanc",(.36,.55,.56),5.2,3.65,r1=.045,m=s); 
 for i in range(7): a=i*.9; pointe(s,(5.2,.94,3.65),(.13*math.sin(a),.24+.05*(i%3),.13*math.cos(a)),.014,(.36,.56,.36),"blanc"); cone(5,.035,1.18+.05*(i%3),1.22+.05*(i%3),"blanc",(.95,.72,.40) if i%2 else (.86,.28,.36),5.2+.125*math.sin(a),3.65+.125*math.cos(a),r1=.02,m=s,haut=True)
+matin_=s; s=base; ob1=len(obst)
 # porte manteau, plante, porte de la chambre
 cone(8,.17,0,.04,"bois",BOISF,8.78,.42,r1=.14,m=s,haut=True); cone(6,.022,.04,1.85,"bois",BOISF,8.78,.42,r1=.018,m=s,haut=True); loft([(.78,.17,.10,8.76,.46),(1.45,.13,.09,8.76,.45),(1.66,.05,.05,8.77,.43)],.5,"tissu",(.34,.18,.30),m=s); obst.append((8.55,0,9,.66))
 cone(8,.17,0,.34,"blanc",(.62,.36,.28),.38,5.95,r1=.23,m=s); cone(8,.21,.32,.325,"blanc",(.25,.15,.13),.38,5.95,m=s,base=False,r1=.0); obst.append((0,5.7,.64,6.2)); r=random.Random(3)
@@ -116,7 +118,7 @@ def matin(p,n,c):
         for x0,z0,x1,z1 in obst:
             e=math.hypot(max(x0-p[0],0,p[0]-x1),max(z0-p[2],0,p[2]-z1)); ao*=.70+.30*min(1,e/.45)
     return tuple(min(1,float(x)) for x in np.array(c)*a*ao)
-s=decoupe(s,.62); L=Fichier(); L.modele("decor",s,matin); L.modele("palier",pal,lambda p,n,c:tuple(x*.62 for x in c)); L.modele("dehors",dehors)
+nu=M().add(s); s=M().add(s).add(matin_); s=decoupe(s,.62); L=Fichier(); L.modele("decor",s,matin); L.modele("palier",pal,lambda p,n,c:tuple(x*.62 for x in c)); L.modele("dehors",dehors)
 # taches de soleil au sol et rayons (additifs, transparence par sommet)
 sol=M(); ray=M()
 for x0,x1 in((FX0,xm-.035),(xm+.035,FX1)):
@@ -149,6 +151,47 @@ point elior 3.60 3.05 -2.4
 point porte_angel 7.55 1.35 3.14
 point porte_elior 6.75 1.75 1.9
 """)
+# ------------------------------------------------ le même appartement, le soir (version 0.5)
+obst[ob0:ob1]=[]; s=M()
+for x in(4.94,5.55): chaise(x,2.85,0,(.36,.46,.50))
+cone(6,.012,2.05,H,"blanc",(.2,.16,.2),5.24,3.45,r1=.012,m=s,base=False); abat=M(); cone(10,.27,1.92,2.10,"tissu",(1,.86,.58),5.24,3.45,r1=.12,m=abat,base=False); cone(10,.25,1.925,1.93,"blanc",(1,.95,.78),5.24,3.45,m=abat,r1=.0)
+boite(4.66,.75,3.58,4.80,.77,3.80,"blanc",(.93,.88,.78),s)                                   # le carnet d'Elior
+nu.add(s); LS=np.array([5.24,1.86,3.45])
+def soir(p,n,c):
+    v=LS-p; d=np.linalg.norm(v)+1e-6; bas=1 if p[1]<1.95 else .35; a=np.array([.25,.23,.34])+np.array([1.30,.92,.52])*bas*(max(0,np.dot(n,v/d))*.8+.2)/(1+(d/1.75)**2)
+    v=np.array([2.88,1.16,2.15])-p; d=np.linalg.norm(v)+1e-6; a+=np.array([.62,.42,.22])*(max(0,np.dot(n,v/d))*.7+.3)/(1+(d/.85)**2)
+    v=FE-p; d=np.linalg.norm(v)+1e-6; a+=np.array([.05,.09,.20])*(max(0,np.dot(n,v/d)))/(1+(d/2.2)**2); ao=1.
+    for q in(p[0],LX-p[0],p[2],p[1]):
+        if q>.02: ao*=.78+.22*min(1,q/.55)
+    if p[1]<.02 and n[1]>.5:
+        for x0,z0,x1,z1 in obst: e=math.hypot(max(x0-p[0],0,p[0]-x1),max(z0-p[2],0,p[2]-z1)); ao*=.62+.38*min(1,e/.45)
+    return tuple(min(1,float(x)) for x in np.array(c)*a*ao)
+nu=decoupe(nu,.50); S=Fichier(); S.modele("decor",nu,soir); S.modele("abat",abat)
+nuit=M(); nuit.quad((FX0-.6,FY0-.4,-.35),(FX1+.6,FY0-.4,-.35),(FX1+.6,FY1+.3,-.35),(FX0-.6,FY1+.3,-.35),"dehors",(.15,.17,.36)); rn=random.Random(12)
+nuit.quad((2.35,2.02,-.34),(2.60,2.02,-.34),(2.60,2.27,-.34),(2.35,2.27,-.34),"rond",(.90,.92,1.))
+for i in range(13): x,y=rn.uniform(1.2,2.95),rn.uniform(1.06,1.24); nuit.quad((x,y,-.34),(x+.045,y,-.34),(x+.045,y+.065,-.34),(x,y+.065,-.34),"blanc",rn.choice([(1,.80,.42),(1,.88,.60),(.86,.60,.34)]))
+S.modele("dehors",nuit); S.ecrit(R+"/romfs/lieux/soir.bin")
+open(R+"/romfs/lieux/soir.txt","w").write("""# L'appartement, le soir. Écrit par outils/appartement.py
+nom Chez Angel et Elior
+taille %.2f %.2f
+"""%(LX,LZ)+"".join("mur %.2f %.2f %.2f %.2f\n"%o for o in obst)+"""objet manuscrit 1.05 4.75 0.95 0.40 4.05 Le manuscrit
+objet fenetre 2.95 0.85 0.90 2.50 0.00 La fenêtre
+objet table 5.20 4.50 0.95 5.20 3.65 La table
+plan bureau -1 3.5 2.60 2.55 7.90 2.05 0.95 1.70 38
+plan centre 3.5 6.2 5.00 2.60 8.40 5.00 0.95 2.20 38
+plan entree 6.2 10 7.00 2.50 7.90 7.35 1.05 1.40 38
+plan table -1 10 5.24 1.70 6.50 5.24 0.98 3.00 38
+plan verre -1 10 5.75 1.30 4.95 5.22 0.86 3.60 32
+plan angel -1 10 5.60 1.36 4.75 4.96 1.17 2.95 32
+plan elior -1 10 4.70 1.55 5.75 6.00 1.36 3.75 34
+plan epaules -1 10 5.24 1.38 5.05 5.24 1.13 2.95 33
+plan tel -1 10 4.20 1.42 4.90 4.98 1.14 2.98 32
+point angel 3.55 2.30 1.2
+point elior 6.10 3.80 -1.6
+point angel_assis 4.94 2.93 0
+point elior_assis 5.55 2.93 0
+""")
+print("soir",S.n//3,"triangles")
 h="// Écrit par outils/appartement.py : ne pas modifier\n#pragma once\nenum{"+",".join("T_"+t.upper() for t in T)+"};\nstatic const float TUV[][2]={"+",".join("{%.5ff,%.5ff}"%uv(t,0,0) for t in T)+"};\n#define TUVL %.5ff\n"%((CA-2)/AT)
 open(R+"/source/genere.h","w").write(h)
 print("décor",L.tab[0][2]//3,"triangles ;",{k:MOD[k].t.__len__() for k in("f_tete","m_tete","e_tete")},"; personnage f",sum(len(m.t) for k,m in MOD.items() if k[:2]=="f_" and k!="f_tete_f"),"; sommets",F.n)

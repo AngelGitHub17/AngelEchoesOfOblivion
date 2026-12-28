@@ -17,3 +17,6 @@ note_boul|Le 12|Il existe, par morceaux. Une moitié est intacte, l’autre a br
 note_ardoise|L’ardoise des prix|Côté propre, mardi dernier. Côté brûlé, la même date, trente ans plus tôt.
 note_clients|Les clients de cendre|Ils attendaient leur tour. Ils ont pris un pain chacun.
 note_fragment|Le fragment|« Tu as déjà oublié une fois. Tu oublieras encore. » C’est écrit pour qui ?
+note_verite|Ce que j’ai dit à Hélène|La vérité : la boutique existe, et elle a brûlé. Les deux.
+note_attendre|Ce que j’ai dit à Hélène|J’ai une piste, il me faut du temps. Elle a compris que je cachais quelque chose.
+note_frere|« Quel frère ? »|Hélène ne connaît plus Paul. Sur la photographie, sa place est vide.
