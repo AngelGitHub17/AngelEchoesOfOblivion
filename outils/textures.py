@@ -164,4 +164,37 @@ for f in(0,1):
     x="_f" if f else ""
     case("v_fleur"+x,visage(NOIS,(120,112,104),(140,130,120),barbe=(158,148,138),ferme=f,sourire=False)); case("v_fact"+x,visage(BLEU,(120,78,40),(168,112,60),ferme=f))
     case("v_fille"+x,visage(NOIS,(60,38,30),(76,48,36),cils=True,ferme=f,joues=True)); case("v_dame"+x,visage(GRI,(176,170,170),(214,210,212),lunettes=True,ferme=f,joues=True)); case("v_march"+x,visage(NOIS,(50,34,30),(196,96,70),cils=True,ferme=f,joues=True))
+# --- version 0.4 : la boulangerie
+im=bruit(226,8,2,41); d=D(im)                                   # croûte du pain, incisée
+for i in range(5): x=4+i*13; d.line((x,54,x+12,8),fill=(255,250,226,255),width=4); d.line((x+4,54,x+16,8),fill=(176,150,128,255),width=2)
+case("croute",im)
+im=bruit(240,4,1,42); d=D(im)                                   # carrelage noir et blanc
+for i in(0,1):
+    for j in(0,1):
+        if (i+j)%2: d.rectangle((i*32,j*32,i*32+31,j*32+31),fill=(150,132,132,255))
+        d.rectangle((i*32,j*32,i*32+31,j*32+31),outline=(196,)*3+(255,))
+case("carreau",im)
+def ardoise(brule):
+    im=Image.new("RGBA",(256,256),(40,50,48,255) if not brule else (26,22,24,255)); d=D(im); c=(240,240,226,255) if not brule else (120,104,98,255)
+    ecrit_(d,128,34,"PAINS",44,c); d.line((40,62,216,62),fill=c,width=3)
+    for i in range(3): y=88+i*36; d.line((24,y,120+i*14,y),fill=c,width=6); d.line((186,y,228,y),fill=c,width=6)
+    d.line((24,206,76,206),fill=c,width=6); d.line((88,206,128,206),fill=c,width=6); d.line((140,206,214,206),fill=c,width=6); d.ellipse((222,196,240,214),outline=c,width=4)
+    if brule:
+        for i in range(60): x,y=rnd.randint(-10,250),rnd.randint(-10,250); r_=rnd.randint(6,34); d.ellipse((x,y,x+r_,y+r_),fill=(26,22,24,255))
+    return im
+case("ardoise",ardoise(0)); case("ardoise_b",ardoise(1))
+im=bruit(190,26,2,43); d=D(im)                                  # bois et plâtre brûlés, craquelés
+for i in range(9):
+    x,y=rnd.randint(0,63),rnd.randint(0,63)
+    for k in range(5): X,Y=x+rnd.randint(-9,9),y+rnd.randint(3,12); d.line((x,y,X,Y),fill=(96,90,92,255),width=1); x,y=X,Y
+case("suie",im)
+# le masque de la limite de suie, dans une image à part : alpha = ce qui reste de la boutique propre, couleur = la suie qui la gagne
+def limite():
+    n=128; a=np.zeros((n,n,4),np.uint8); q=random.Random(44); h=[(q.uniform(0,6.28),k,1/k**.7) for k in(1,2,3,5,8,13,21)]; h=[(p_,k,v/2.6) for p_,k,v in h]
+    for j in range(n):
+        e=sum(v*math.sin(2*math.pi*k*j/n+p_) for p_,k,v in h)*.075
+        for i in range(n):
+            t=.5+e-(i+.5)/n; f=min(1,max(0,t/.20)); f=f*f*(3-2*f); a[j,i]=(int(66+189*f),int(48+207*f),int(44+211*f),int(255*min(1,max(0,.5+t*64))))
+    return Image.fromarray(a)
+limite().save(R+"/gfx/suie.png")
 atlas.save(R+"/gfx/atlas.png")

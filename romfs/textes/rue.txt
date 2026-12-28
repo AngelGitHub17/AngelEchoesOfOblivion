@@ -77,3 +77,16 @@ Elior|0|Angel. Pose ta main sur le mur.
 @main
 |0|Les briques sont tièdes. Comme un four.
 +note_mur=1
+
+# --- scène 4 : l'entrée dans le mur, puis le retour dans la rue
+[mur_pousse]
+Elior|0|On rentre, on réfléchit, on revient avec un plan.
+Angel|0|Oui.
+@cede
+|0|Angel pousse. Les briques cèdent comme un rideau.
+Elior|2|C’était un « oui » de quoi, exactement ?
+
+[mur_froid]
+|0|Dehors, le mur est froid.
+@saute
+|0|La petite fille saute à la corde. Une seule fois.

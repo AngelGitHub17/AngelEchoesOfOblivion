@@ -1,0 +1,86 @@
+# PROLOGUE, scène 4 : Le fragment. Répliques validées par DidiKaria ; les observations, les annonces du combat et les liaisons sont une PROPOSITION.
+
+[boul_entree]
+@plan entree
+|0|Le 12 existe. Par morceaux.
+@plan general
+|0|À gauche, tout est propre et éclairé. À droite, tout est noir de suie. La limite passe au milieu du comptoir.
+@plan libre
+
+[pain]
+|0|Le pain est encore chaud.
+Elior|2|Ne le mange pas.
+Angel|3|Je regardais.
++vu_pain=1
+
+[ardoise_propre]
+|0|L’ardoise des prix. Une date, à la craie : mardi dernier.
++vu_ardoise_propre=1
+
+[ardoise_brulee]
+|0|La même ardoise, sous la suie. La même date, trente ans plus tôt.
++vu_ardoise_brulee=1
+
+[suie]
+|0|Une seule ligne. D’un côté, l’odeur du pain. De l’autre, celle du feu.
++vu_suie=1
+
+[ardoise_deux]
+Angel|0|Paul a acheté son pain à gauche. Hélène a vu la fumée à droite.
+Elior|2|Et nous, on est au milieu.
++note_ardoise=1
+
+[clients_leve]
+@leve
+|0|Trois silhouettes se lèvent de la suie. Elles ont la forme de clients qui attendent leur tour.
+Elior|0|Reste près de moi.
+
+[combat_tour1]
+Elior|0|Occupe-les. Je pose une Barrière.
+
+[combat_tour2]
+Elior|2|Doucement. Cet endroit tient avec trois fois rien.
+Angel|0|Alors je dose.
+
+[combat_tour3]
+Elior|0|Ta puissance, son plancher. Choisis.
+
+[combat_libere]
+Elior|1|La suie avance.
+
+[combat_sous50]
+|0|La Stabilité passe sous 50. Au prochain tour, l’ordre s’inversera : les plus lents agiront d’abord.
+
+[combat_bloque]
+Elior|1|Pas {lui|elle}.
+
+[combat_fin]
+|0|Les silhouettes ne tombent pas.
+@salut
+|0|Elles s’inclinent.
+@pains
+|0|Chacune prend un pain, et sort.
++note_clients=1
+
+[fragment_vu]
+@plan fragment
+|0|Derrière le comptoir, un éclat pâle, de la taille d’une clé.
+Elior|2|Angel. N’y touche p…
+@ramasse
+|0|Trop tard.
+@plan main
+|0|Des lettres apparaissent.
+
+[fragment_apres]
+@plan regard
+Angel|2|…C’est écrit pour qui ?
+Elior|0|Repose-le.
+Angel|2|Elior. C’est écrit pour qui ?
+|0|Elior ne répond pas.
++note_fragment=1
+@eteint
+|0|Du côté propre, la lumière s’éteint. Étagère après étagère.
+Elior|1|Cours !
+
+[combat_tient]
+Elior|1|Je tiens.

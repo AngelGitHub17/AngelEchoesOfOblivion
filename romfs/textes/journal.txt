@@ -13,3 +13,7 @@ t_facteur|Le facteur|Jamais de courrier pour le 12. Il ralentit quand même.
 t_dame|La vieille dame à sa fenêtre|Ça sentait si bon, le matin. Quoi ? Elle ne dit pas.
 note_rue|Les quatre voisins|Ils ne se contredisent pas. Ils se souviennent tous des deux.
 note_mur|Le mur|Entre le 10 et le 14, les briques sont tièdes.
+note_boul|Le 12|Il existe, par morceaux. Une moitié est intacte, l’autre a brûlé.
+note_ardoise|L’ardoise des prix|Côté propre, mardi dernier. Côté brûlé, la même date, trente ans plus tôt.
+note_clients|Les clients de cendre|Ils attendaient leur tour. Ils ont pris un pain chacun.
+note_fragment|Le fragment|« Tu as déjà oublié une fois. Tu oublieras encore. » C’est écrit pour qui ?

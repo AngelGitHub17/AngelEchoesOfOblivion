@@ -1,13 +1,13 @@
 // Prologue, scène 3 : « Rue des Tilleuls ». Le marché, les quatre voisins, les deux colonnes, le mur.
 #include "jeu.h"
-enum{ARRIVEE,TEMOINS,ENIGME,MUR};                    // var("rue")
+enum{ARRIVEE,TEMOINS,ENIGME,MUR,CEDE,DEHORS};                    // var("rue")
 enum{FLEUR,FILLE,FACT,DAME,MARCH,NV};
 static const char*ID[NV]={"fleuriste","fille","facteur","dame","marchande"};
 static const char*VAR[4]={"t_fleuriste","t_fille","t_facteur","t_dame"};
 static const char*NOM[4]={"Le fleuriste","La petite fille","Le facteur","La vieille dame"};
 static const char*DIT[4]={"« Une boulangerie ? Jamais. »\nIl a de la farine sur la manche.","« On saute toujours deux fois devant le mur. »","« Jamais de courrier pour le 12. Je ralentis quand même. »","« Ça sentait si bon, le matin. »"};
-static Paquet pR,pC;static Corps corpsV[NV],corpsCostume;static bool pret;static int mCorde,mCiel,mD[8];
-static Perso V[NV];static float yaw,tCorde,angC,tVelo;static int sens,parleA,passe;static char plan[16];static bool finie,main_,farine;static Camera vue;
+static Paquet pR,pC;static Corps corpsV[NV],corpsCostume;static bool pret;static int mCorde,mCiel,mD[8],mLe[8],mPassage;
+static Perso V[NV];static float yaw,tCorde,angC,tVelo;static int sens,parleA,passe;static char plan[16];static bool finie,main_,farine,saut;static float tCede;static Camera vue;
 // l'énigme
 static int col[4],sel,cible,tenu;static float hx,hy,rap,idle,tRes;static bool glisse;static int glisseX,glisseC;
 static bool range(void){for(int i=0;i<4;i++)if(col[i]<0)return false;return true;}
@@ -19,24 +19,30 @@ static void finArrivee(void){strcpy(plan,"");etape(TEMOINS);yaw=PI/2;camVite=tru
 static void finTemoin(void){parleA=-1;farine=false;yaw=A.a;camVite=true;noter();sauve();if(entendus()==4&&var("rue")==TEMOINS)dialogue("rue_quatre",enigme);}
 static void finSimple(void){parleA=-1;yaw=A.a;camVite=true;}
 static void finResolue(void){strcpy(plan,"");etape(MUR);camVite=true;}
-static void finMur(void){finie=true;noirBut=1;}
+static void finPousse(void){finie=true;noirBut=1;}
+static void finMur(void){varMet("scene",4);varMet("rue",CEDE);varMet("boul",0);sauve();dialogue("mur_pousse",finPousse);}
+void costumeCharge(void){static bool ok;if(ok)return;ok=true;paquetLit(&pC,"persos/costume.bin");corpsCostume=corps(&pC,"c_",1.f,.25f);portraitsRue();}
+static void devantMur(void){lieuPoint("main",&A.x,&A.z,&A.a);E_.x=24.75f;E_.z=1.35f;E_.a=-2.3f;E_.vit=0;if(formeA()!=FEMININE)formeMet(FEMININE);main_=true;strcpy(plan,"main");}
 static void charge_(void){
-	tailleurCharge();
-	if(!pret){pret=true;paquetLit(&pR,"persos/rue.bin");paquetLit(&pC,"persos/costume.bin");corpsCostume=corps(&pC,"c_",1.f,.25f);portraitsRue();
+	tailleurCharge();costumeCharge();
+	if(!pret){pret=true;paquetLit(&pR,"persos/rue.bin");
 		static const char*P[NV]={"fl_","en_","fa_","da_","ma_"};static const float T[NV]={.94f,.66f,.955f,.80f,.86f},E[NV]={.255f,.205f,.25f,.205f,.21f};for(int i=0;i<NV;i++)corpsV[i]=corps(&pR,P[i],T[i],E[i]);corpsV[FLEUR].nu=modele(&pR,"fl_nu");mCorde=modele(&pR,"corde");}
-	for(int i=0;i<8;i++){char n[4];snprintf(n,4,"d%d",i);mD[i]=modele(&lieu.decor,n);}mCiel=modele(&lieu.decor,"ciel");
+	for(int i=0;i<8;i++){char n[4];snprintf(n,4,"d%d",i);mD[i]=modele(&lieu.decor,n);snprintf(n,4,"le%d",i);mLe[i]=modele(&lieu.decor,n);}mPassage=modele(&lieu.decor,"passage");mCiel=modele(&lieu.decor,"ciel");
 	textesLit("textes/rue.txt");nAnciens=0;tenueAngel=1;D.on=false;D.nc=0;pause_=journal_=false;
 	memset(&A,0,sizeof A);memset(&E_,0,sizeof E_);memset(V,0,sizeof V);E_.corps=&corpsElior;lieuPoint("angel",&A.x,&A.z,&A.a);lieuPoint("elior",&E_.x,&E_.z,&E_.a);
 	for(int i=0;i<NV;i++){V[i].corps=&corpsV[i];V[i].muet=true;lieuPoint(ID[i],&V[i].x,&V[i].z,&V[i].a);}V[FLEUR].nu=true;
-	int e=var("rue");if(e==ARRIVEE)varMet("forme",0);else{float x=var("px")/100.f,z=var("pz")/100.f;if(lieuLibre(x,z,.24f)){A.x=x;A.z=z;A.a=var("pa")/100.f;E_.x=x-.9f*sinf(A.a+.6f);E_.z=z-.9f*cosf(A.a+.6f);if(!lieuLibre(E_.x,E_.z,.24f)){E_.x=x;E_.z=z;}}}
+	saut=false;tCede=0;int e=var("rue");if(e==ARRIVEE)varMet("forme",0);else{float x=var("px")/100.f,z=var("pz")/100.f;if(lieuLibre(x,z,.24f)){A.x=x;A.z=z;A.a=var("pa")/100.f;E_.x=x-.9f*sinf(A.a+.6f);E_.z=z-.9f*cosf(A.a+.6f);if(!lieuLibre(E_.x,E_.z,.24f)){E_.x=x;E_.z=z;}}}
 	formeMet(var("forme"));yaw=A.a;sens=-1;parleA=-1;finie=main_=false;plan[0]=0;tCorde=0;tVelo=e==ARRIVEE?1.2f:9;angC=-.45f;
-	va(RUE);noir=1;noirBut=0;camVite=true;musique("tilleuls");if(e==ARRIVEE){strcpy(plan,"arrivee");noter();sauve();}if(e==ENIGME)enigme();
+	va(RUE);noir=1;noirBut=0;camVite=true;musique("tilleuls");if(e==ARRIVEE){strcpy(plan,"arrivee");noter();sauve();}if(e==ENIGME)enigme();if(e==CEDE)devantMur();if(e==DEHORS){strcpy(plan,"dehors");A.x=23.45f;A.z=1.95f;A.a=PI+.25f;E_.x=24.55f;E_.z=1.75f;E_.a=PI-.1f;V[FACT].x=36;if(formeA()!=FEMININE)formeMet(FEMININE);}
 	J("memoire lineaire libre %lu Ko",(unsigned long)linearSpaceFree()/1024);}
 void rueEntre(void){varMet("scene",3);lieuDemande("rue",charge_);}
+void rueReprend(void){varMet("scene",4);varMet("rue",var("boul")>=4?DEHORS:CEDE);sauve();lieuDemande("rue",charge_);}
 bool rueAction(const char*a){
 	if(!strncmp(a,"plan ",5)){snprintf(plan,16,"%s",strcmp(a+5,"libre")?a+5:"");camVite=true;return true;}
 	if(!strcmp(a,"farine")){farine=true;return true;}
 	if(!strcmp(a,"main")){main_=true;return true;}
+	if(!strcmp(a,"cede")){tCede=.01f;strcpy(plan,"cede");camVite=true;son(S_SUIE,.7f);return true;}
+	if(!strcmp(a,"saute")){saut=true;tCorde=0;passe=0;return true;}
 	return false;}
 static void pousse(Perso*p,float r){float dx=A.x-p->x,dz=A.z-p->z,d=hypotf(dx,dz);if(d<r&&d>.01f)lieuGlisse(&A.x,&A.z,dx/d*(r-d),dz/d*(r-d),.22f);}
 static void regarde(Perso*p,float x,float z,float dt,float v){p->a+=ecart(p->a,atan2f(x-p->x,z-p->z))*(1-expf(-dt*v));}
@@ -50,8 +56,8 @@ static void voisins(float dt){
 	// la vieille dame, accoudée à sa fenêtre
 	p=(Pose){0};p.tx=.22f+.01f*s;p.ap[0]=p.ap[1]=.95f;p.ae[0]=p.ae[1]=1.05f;p.ar[0]=p.ar[1]=-.10f;p.hx=-.10f;p.hy=parleA==DAME?0:.12f*s;persoMaj(&V[DAME],dt,&p);
 	// la petite fille : deux tours de corde, une pause
-	Perso*f=&V[FILLE];bool stop=parleA==FILLE||*plan=='m';p=(Pose){0};float w=4*PI/1.3f,y=0;
-	if(stop){angC=-.45f;tCorde=0;passe=0;regarde(f,A.x,A.z,dt,5);if(parleA!=FILLE)f->a=.1f;}else{f->a+=ecart(f->a,.1f)*(1-expf(-dt*3));tCorde+=dt;if(tCorde<1.3f){angC=-.45f+w*tCorde;for(int k=0;k<2;k++){float d=angC-2*PI*k;if(fabsf(d)<1.35f)y=.17f*cosf(d*PI/2.7f);if(d>0&&passe==k){passe=k+1;float q=hypotf(A.x-f->x,A.z-f->z);if(q<8)son(S_CORDE,.4f*(1-q/8));}}}else{angC=-.45f;passe=0;if(tCorde>2.4f)tCorde=0;}}
+	Perso*f=&V[FILLE];bool stop=parleA==FILLE||*plan=='m'||*plan=='c'||(*plan=='d'&&!saut);p=(Pose){0};float w=4*PI/1.3f,y=0;
+	if(stop){angC=-.45f;tCorde=0;passe=0;regarde(f,A.x,A.z,dt,5);if(parleA!=FILLE)f->a=.1f;}else{if(saut&&tCorde+dt>=.65f){saut=false;tCorde=0;}f->a+=ecart(f->a,.1f)*(1-expf(-dt*3));tCorde+=dt;if(tCorde<1.3f){angC=-.45f+w*tCorde;for(int k=0;k<2;k++){float d=angC-2*PI*k;if(fabsf(d)<1.35f)y=.17f*cosf(d*PI/2.7f);if(d>0&&passe==k&&(*plan!='d'||!k)){passe=k+1;float q=hypotf(A.x-f->x,A.z-f->z);if(q<8)son(S_CORDE,.4f*(1-q/8));}}}else{angC=-.45f;passe=0;if(tCorde>2.4f)tCorde=0;}}
 	f->y=y;float g=y/.17f;p.lp[0]=p.lp[1]=.10f+.35f*g;p.lk[0]=p.lk[1]=.18f+.75f*g;p.bas=-.02f;p.ap[0]=p.ap[1]=.15f;p.ae[0]=p.ae[1]=1.15f;p.ar[0]=p.ar[1]=.35f;p.hx=-.05f;if(stop&&parle("La petite fille"))p.hy=.14f*sinf(temps*6);persoMaj(f,dt,&p);
 	// le facteur va et vient ; devant le mur, il ralentit
 	Perso*q=&V[FACT];float d=hypotf(A.x-q->x,A.z-q->z),v=q->x>17.6f&&q->x<25.4f?.42f:1.25f;
@@ -72,9 +78,12 @@ static void examine(const char*id){
 	for(int i=0;i<NV;i++)if(!strcmp(id,ID[i])){parleA=i;A.a=atan2f(V[i].x-A.x,V[i].z-A.z);camVite=true;dialogue(id,i<4?finTemoin:finSimple);}}
 void rueJoue(float dt){
 	int e=var("rue");Pose p;const Pose*q=NULL;
-	if((tVelo-=dt)<0){tVelo=hasard(11,22);son(S_VELO,.30f);}
-	if(finie&&noir>=1){finie=false;varMet("scene",4);sauve();va(FIN);noirBut=0;musique("matin");return;}
+	if((tVelo-=dt)<0){tVelo=hasard(11,22);if(e<CEDE)son(S_VELO,.30f);}
+	if(finie&&noir>=1){finie=false;if(e==CEDE){boulEntre();return;}varMet("scene",5);sauve();va(FIN);noirBut=0;musique("matin");return;}
 	if(e==ARRIVEE&&!D.on&&tEtat>1.4f&&noir<.2f)dialogue("rue_arrivee",finArrivee);
+	if(e==CEDE&&!D.on&&!finie&&tEtat>1.2f&&noir<.2f&&!tCede)dialogue("mur_pousse",finPousse);
+	if(e==DEHORS&&!D.on&&!finie&&tEtat>1.6f&&noir<.2f)dialogue("mur_froid",finPousse);
+	if(tCede>0)tCede+=dt;
 	bool libre=!D.on&&!*plan&&!mueEnCours()&&noir<.4f&&e!=ARRIVEE;
 	if(libre){
 		yaw+=((In.lt?1:0)-(In.rt?1:0))*2.1f*dt-In.x*1.0f*dt;float v=hypotf(In.x,In.z);
@@ -86,6 +95,8 @@ void rueJoue(float dt){
 		else if(In.start||dans(236,2,80,26))pause_=true;}
 	else A.vit=0;
 	if(parleA>=0){regarde(&A,V[parleA].x,V[parleA].z,dt,6);E_.vit=0;regarde(&E_,V[parleA].x,V[parleA].z,dt,4);}
+	else if(!strcmp(plan,"cede")){if(tCede>.9f&&A.z>-1.4f){A.a=PI;A.z-=1.0f*dt;A.vit=1.0f;}else if(tCede<=.9f){poseRepos(&p,temps);p.ap[1]=1.7f;p.ae[1]=.06f;p.ar[1]=.2f;q=&p;}if(finie&&E_.z>-1.4f){persoVers(&E_,E_.z>.5f?23.9f:E_.x,E_.z>.5f?.45f:-1.5f,1.7f,dt);}else{E_.vit=0;regarde(&E_,23.9f,0,dt,4);}}
+	else if(!strcmp(plan,"dehors"))E_.vit=0;
 	else if(!strcmp(plan,"main")){E_.vit=0;if(main_){poseRepos(&p,temps);p.ap[1]=2.0f;p.ae[1]=.06f;p.ar[1]=.42f;p.hy=.25f;p.hx=-.05f;p.tx=.05f;q=&p;}}
 	else if(D.on&&!*plan){E_.vit=0;regarde(&E_,A.x,A.z,dt,4);regarde(&A,E_.x,E_.z,dt,3);}
 	else if(!*plan){accompagne(dt);float d=hypotf(A.x-E_.x,A.z-E_.z);if(d>7){E_.x=A.x-1.2f*sinf(yaw);E_.z=A.z-1.2f*cosf(yaw);if(!lieuLibre(E_.x,E_.z,.24f)){E_.x=A.x;E_.z=A.z;}J("elior rattrape");}}
@@ -128,6 +139,8 @@ static bool gene(float x,float z){if(x<.4f||x>47.6f||z<.35f||z>13.65f)return tru
 // distance entre la ligne de visée et le premier personnage qui la gêne
 static float degage(const Camera*c){float m=9,ux=c->cx-c->x,uz=c->cz-c->z,l=hypotf(ux,uz)+.01f;ux/=l;uz/=l;for(int i=-1;i<NV;i++){if(i==parleA)continue;const Perso*p=i<0?&E_:&V[i];float x=p->x-c->x,z=p->z-c->z,a=x*ux+z*uz;if(a<-.4f||a>l+.2f)continue;float d=fabsf(x*uz-z*ux);if(d<m)m=d;}return m;}
 void rueCamera(Camera*c){
+	if(!strcmp(plan,"cede")){float k=doux(tCede/5);*c=(Camera){mix(22.35f,22.9f,k),1.6f,mix(4.3f,3.7f,k),23.95f,1.14f,.2f,42};return;}
+	if(!strcmp(plan,"dehors")){*c=(Camera){25.7f,1.75f,5.0f,22.5f,.98f,1.2f,42};return;}
 	if(!strcmp(plan,"main")){*c=(Camera){21.45f,1.45f,1.10f,23.62f,1.06f,.42f,42};return;}
 	if(*plan){for(int i=0;i<lieu.np;i++)if(!strcmp(lieu.plan[i].id,plan)){*c=lieu.plan[i].c;if(!strcmp(plan,"arrivee"))c->x+=1.2f*doux(tEtat/9);return;}}
 	if(parleA>=0){Perso*v=&V[parleA];float dx=v->x-A.x,dz=v->z-A.z,d=hypotf(dx,dz)+.01f,h=1.95f*v->corps->taille;dx/=d;dz/=d;
@@ -141,7 +154,7 @@ void rueCamera(Camera*c){
 	*c=(Camera){A.x-fx*d,mix(1.85f,2.05f,(d-.9f)/2.8f),A.z-fz*d,A.x+fx*1.3f,1.16f,A.z+fz*1.3f,44};}
 static bool visible(float x,float z,float r){float fx=vue.cx-vue.x,fz=vue.cz-vue.z,l=hypotf(fx,fz)+.001f;fx/=l;fz/=l;float dx=x-vue.x,dz=z-vue.z,a=dx*fx+dz*fz,b=fabsf(dx*fz-dz*fx);return a>-r&&b<a*.74f+r*1.4f+.6f;}
 static bool tranche(int i){float x0=i?i*6:-8,x1=i<7?i*6+6:56;for(float x=x0;x<=x1;x+=2)for(float z=-2;z<=16;z+=3)if(visible(x,z,1.6f))return true;return false;}
-void rueOmbres(void(*o)(float,float,float)){o(A.x,A.z,.42f*A.corps->taille);o(E_.x,E_.z,.42f);for(int i=0;i<NV;i++)if(i!=DAME&&visible(V[i].x,V[i].z,1))o(V[i].x,V[i].z,(i==FILLE?.30f:.42f)*(1-V[i].y*1.5f));}
+void rueOmbres(void(*o)(float,float,float)){if(A.z>.3f)o(A.x,A.z,.42f*A.corps->taille);if(E_.z>.3f)o(E_.x,E_.z,.42f);for(int i=0;i<NV;i++)if(i!=DAME&&visible(V[i].x,V[i].z,1))o(V[i].x,V[i].z,(i==FILLE?.30f:.42f)*(1-V[i].y*1.5f));}
 void rueReperes(void){ // une lumière au-dessus de ceux à qui on n'a pas encore parlé
 	if(D.on||*plan)return;int o=objet(),e=var("rue");float R[3];droiteCamera(R);
 	for(int i=0;i<4+2;i++){float x,y,z;bool pres;
@@ -155,12 +168,15 @@ void rueDessine(void){
 #ifdef AUTOTEST
 	static int im;if(++im%300==0)J("decor visible : %d triangles",n);
 #endif
+	if(tCede>0){ // les briques s'écartent comme un rideau, devant la lumière du four
+		m=place(23.95f,0,.02f,0,1);lumiere(1.1f,1.05f,1,0,0,0);dessine(&lieu.decor,mPassage,&m);lumiere(1,1,1,0,0,0);float k=doux((tCede-.15f)/1.5f)*(1-doux((tCede-20)/1.5f));
+		for(int i=0;i<8;i++){int cote=i<4?-1:1;float rang=i<4?3-i:i-4,q=doux((k*1.9f-rang*.22f)/1.2f),x0=-.875f+i*.25f,x1=cote*(1.04f+rang*.045f),x=mix(x0,x1,q),a=cote*q*1.25f+.10f*sinf(temps*3+i)*q*(1-q)*4;m=place(23.95f+x,0,.05f+.10f*q+.012f*rang*q,a,1);dessine(&lieu.decor,mLe[i],&m);}}
 	for(int i=0;i<NV;i++){float dc=hypotf(V[i].x-cam.x,V[i].z-cam.z);if(!visible(V[i].x,V[i].z,1.2f)||dc>26||dc<(D.on?1.f:.65f))continue;eclaire(i==DAME?9.2f:V[i].z);persoDessine(&V[i],1);
 		if(i==FILLE){tampon(&pR);m=place(V[i].x,V[i].y+.70f,V[i].z,V[i].a,1.12f);Mtx_Translate(&m,0,0,.17f,true);Mtx_RotateX(&m,-angC,true);dessine(&pR,mCorde,&m);}}
-	if(hypotf(E_.x-cam.x,E_.z-cam.z)>.65f){eclaire(E_.z);persoDessine(&E_,1);}eclaire(A.z);float g=mueForce();if(g>0)teinte(1,1,1,.75f*g,.50f*g,.55f*g);persoDessine(&A,1+.03f*g);teinte(1,1,1,0,0,0);}
+	if(hypotf(E_.x-cam.x,E_.z-cam.z)>.65f&&E_.z>-1.3f){eclaire(E_.z);persoDessine(&E_,1);}eclaire(A.z);float g=mueForce();if(g>0)teinte(1,1,1,.75f*g,.50f*g,.55f*g);if(A.z>-1.3f)persoDessine(&A,1+.03f*g);teinte(1,1,1,0,0,0);}
 void rueAmbiance(float dt){ // fleurs de tilleul
 	if(hasard(0,1)<dt*7){float x=cam.cx+hasard(-6,6),z=borne(cam.cz+hasard(-6,6),.5f,13.5f);particule(x,hasard(2.4f,3.6f),z,hasard(-.25f,.10f),hasard(-.45f,-.28f),hasard(-.12f,.12f),hasard(4,6),.028f,0xF8F0A0FF,T_ROND,false);}
-	if(main_&&hasard(0,1)<dt*14)particule(23.76f+hasard(-.5f,.5f),1.1f+hasard(-.35f,.5f),.06f,hasard(-.05f,.05f),hasard(.1f,.3f),.05f,1.4f,hasard(.06f,.14f),0xFF9040A0,T_HALO,true);}
+	if(main_&&!tCede&&var("rue")!=DEHORS&&hasard(0,1)<dt*14)particule(23.76f+hasard(-.5f,.5f),1.1f+hasard(-.35f,.5f),.06f,hasard(-.05f,.05f),hasard(.1f,.3f),.05f,1.4f,hasard(.06f,.14f),0xFF9040A0,T_HALO,true);}
 // ------------------------------------------------ écrans
 void rueHaut(void){
 	if(var("rue")==ENIGME&&!D.on){cadre(6,166,388,70,COUL(28,13,26,236),OR_);cadre(8,146,90,90,COUL(28,13,26,255),OR_);if(range()&&tRes<=0){portrait(11,149,84,"Angel",formeA(),0,false);txt(108,176,2,COUL(226,206,190,255),GAUCHE,280,"Chaque voisin est maintenant dans les deux colonnes.");}else{portrait(11,149,84,tRes>0?"Angel":NOM[sel],tRes>0?formeA():0,tRes>0?3:0,false);if(tRes<=0)txt(108,172,2,CLAIR,GAUCHE,280,"%s",DIT[sel]);}return;}

@@ -244,7 +244,17 @@ for i in range(N):
 d0=L.n
 for t in ciel.t:
     for p,q,c in t: L.som(p,q,(0,1,0),c)
-L.tab.append(("ciel",d0,L.n-d0)); L.ecrit(R+"/romfs/lieux/rue.bin"); print("rue",L.n//3,"triangles,",[k//3 for _,_,k in L.tab])
+L.tab.append(("ciel",d0,L.n-d0)); 
+# version 0.4 : le mur cède comme un rideau. Huit lés de 25 cm, dessinés devant le mur ; et le passage, derrière eux
+for i in range(8):
+    p=M()
+    for j in range(5): y0,y1=.0+j*.5,.5+j*.5; Q=[(-.125,y0,0),(.125,y0,0),(.125,y1,0),(-.125,y1,0)]; u0=(i%4)/4; p.quad(*Q,"brique",BRI,(u0,(j%2)/2,u0+.25,(j%2)/2+.5)); p.quad(Q[1],Q[0],Q[3],Q[2],"brique",tuple(v*.6 for v in BRI),(u0,(j%2)/2,u0+.25,(j%2)/2+.5))
+    L.modele("le%d"%i,p,lambda p_,n,c:tuple(min(1,v*(.86+.10*min(1,p_[1]))) for v in c))
+p=M()
+for j in range(5):
+    for i in range(8): c=(.98,.80-.05*abs(i-3.5),.52-.06*abs(i-3.5)); p.quad((-1+i*.25,j*.5,0),(-.75+i*.25,j*.5,0),(-.75+i*.25,j*.5+.5,0),(-1+i*.25,j*.5+.5,0),"blanc",c)
+L.modele("passage",p,lambda p_,n,c:c)
+L.ecrit(R+"/romfs/lieux/rue.bin"); print("rue",L.n//3,"triangles,",[k//3 for _,_,k in L.tab])
 open(R+"/romfs/lieux/rue.txt","w").write("# La rue des Tilleuls. Écrit par outils/rue.py\nnom Rue des Tilleuls\ntaille 48.00 14.00\n"+"".join("mur %.2f %.2f %.2f %.2f\n"%o for o in obst)+"""# objet nom x z rayon regard_x regard_z texte affiché
 objet fleuriste 12.30 7.55 1.35 12.30 5.35 Le fleuriste
 objet fille 21.50 2.20 1.60 21.50 1.60 La petite fille

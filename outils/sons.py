@@ -119,3 +119,46 @@ valse("tilleuls",132,V1+V2+V1,W1+W2+W1)
 t=T_(1.1); sfx("s_velo",sum(a*np.sin(2*np.pi*h*t)*(np.exp(-t*7)+np.where(t>.22,np.exp(-(t-.22)*5),0)) for h,a in((2093,.6),(3136,.35),(4410,.2),(5300,.1))),.4)
 t=T_(1.8); sfx("s_resout",sum(np.sin(2*np.pi*f(n)*t)*np.exp(-np.maximum(0,t-i*.09)*2.6)*(t>i*.09) for i,n in enumerate((67,71,74,79,83)))+.4*filtre(rng.randn(len(t)),.04+.2*np.exp(-t*2))*np.exp(-t*2),.55)
 t=T_(.12); sfx("s_corde",filtre(rng.randn(len(t)),.28+0*t)*np.sin(np.pi*np.minimum(1,t/.1))**2,.32)
+
+# --- version 0.4 : « Le 12 », une boîte à musique qui saute une note ; puis « Chacun son tour », le combat
+def boite_m(n,d,v): t=np.arange(int(2.2*F))/F; fr=f(n); return v*sum(a*np.sin(2*np.pi*fr*k*t)*np.exp(-t*(1.6+k*1.1)) for k,a in((1,1),(2.76,.30),(5.4,.12)) if fr*k<9500)*np.minimum(1,t/.002)
+def fournil():
+    q=60/66; ev=[]; H=[(41,[65,69,72]),(38,[65,69,74]),(43,[62,67,70]),(36,[64,67,70]),(41,[65,69,72]),(37,[64,67,73]),(38,[65,69,74]),(33,[61,64,69])]
+    for m,(b,ac) in enumerate(H*2):
+        t0=m*4*q; ev.append((t0,cordes(b,4*q,.030,1.6),.35)); ev.append((t0,cordes(b+(7 if m%4!=3 else 6),4*q,.014,1.8),.65))
+        for i,k in enumerate((0,1,2,1,2,1)):
+            if m>=8 and i==(m*5)%6: continue                                   # la note qui manque
+            ev.append((t0+i*q*.5+(q if i>3 else 0)*.5,boite_m(ac[k]+12,1,.10),.35+.1*k))
+    t=0
+    for n,d in [(0,1),(84,1),(89,1),(88,1),(86,3),(0,1),(0,1),(82,1),(86,1),(89,1),(88,3),(0,1),(0,1),(84,1),(89,1),(88,1),(85,3),(0,1),(86,2),(81,2),(85,4)]*2:
+        if n: ev.append((t*q,boite_m(n,1,.20),.55))
+        t+=d
+    ecrit("fournil",boucle(64*q,ev,3.4,.42),.66); vers_ima("fournil")
+fournil()
+def coup_(d,f0,f1,v): t=np.arange(int(d*F))/F; return v*np.sin(2*np.pi*(f1*t+(f0-f1)/18*(1-np.exp(-18*t))))*np.exp(-t*9)
+def souffle_(d,v,a): t=np.arange(int(d*F))/F; s=rng.randn(len(t)); s=s-np.convolve(s,np.ones(a)/a,'same'); return v*s*np.exp(-t*26)
+def cendre():
+    q=60/144; ev=[]; H1=[(38,[62,65,69]),(38,[62,65,70]),(34,[62,65,70]),(36,[60,64,67]),(38,[62,65,69]),(41,[60,65,69]),(43,[62,67,70]),(45,[61,64,69])]; H2=[(46,[62,65,70]),(45,[60,65,69]),(43,[58,62,67]),(41,[60,65,69]),(40,[58,62,67]),(45,[61,64,67]),(38,[62,65,69]),(45,[61,64,67])]
+    P_=H1+H2+H1
+    for m,(b,ac) in enumerate(P_):
+        t0=m*4*q
+        for i in range(8): n=b if i%4==0 else b+12 if i%2==0 else ac[(i+m)%3]; ev.append((t0+i*q/2+rng.uniform(0,.006),piano(n,q*.42,.46 if i%4==0 else .26),.32+.05*(i%4)))
+        for n in ac: ev.append((t0,cordes(n,3.6*q,.022 if m>=8 else .014,.18),.62))
+        ev.append((t0,cordes(b,3.8*q,.030,.10),.42))
+        for i in(0,1.5,2.5): ev.append((t0+i*q,coup_(.40,120,46,.62 if i==0 else .44),.5))
+        for i in(1,3): ev.append((t0+i*q,souffle_(.20,.13,5),.56))
+        for i in range(8): ev.append((t0+i*q/2,souffle_(.06,.035 if i%2 else .02,2),.7))
+    A1=[(74,1.5),(77,.5),(76,1),(74,1),(70,2),(69,2),(74,1.5),(77,.5),(82,1),(81,1),(79,3),(76,1),(81,1.5),(79,.5),(77,1),(76,1),(77,2),(72,2),(74,1),(79,1),(77,1),(74,1),(73,3),(0,1)]
+    A2=[(82,2),(81,1),(77,1),(81,2),(77,1),(72,1),(79,1.5),(77,.5),(74,2),(77,3),(76,1),(74,1),(79,1),(82,1),(79,1),(76,2),(73,2),(74,1),(76,1),(77,1),(81,1),(79,2),(76,1),(73,1)]
+    t=0
+    for n,d in A1+A2+A1:
+        if n: ev.append((t*q,cordes(n,d*q*.92,.030,.07),.44)); ev.append((t*q,piano(n,d*q,.46),.58))
+        t+=d
+    assert t==96,t; ecrit("cendre",boucle(96*q,ev,1.6,.18),.80); vers_ima("cendre")
+cendre()
+t=T_(.30); sfx("s_coup",filtre(rng.randn(len(t)),.5*np.exp(-t*20)+.02)*np.exp(-t*20)*1.4+np.sin(2*np.pi*(150*t-170*t*t))*np.exp(-t*17),.75)
+t=T_(1.0); sfx("s_sort",sum(np.sin(2*np.pi*(f(n)*t+30*t*t))*np.exp(-np.abs(t-.42)*6) for n in(57,64,69,76))+.8*filtre(rng.randn(len(t)),.05+.4*np.exp(-((t-.5)/.14)**2))*np.exp(-np.abs(t-.5)*6),.6)
+t=T_(.9); sfx("s_barriere",sum(np.sin(2*np.pi*f(n)*t+i)*np.exp(-t*(3+i)) for i,n in enumerate((72,79,83,88,91)))*np.minimum(1,t/.02),.5)
+t=T_(1.6); sfx("s_suie",filtre(rng.randn(len(t)),.03+.05*np.sin(np.pi*t/1.6))*np.sin(np.pi*t/1.6)*3+(rng.rand(len(t))>.9975)*rng.uniform(-1,1,len(t))*np.sin(np.pi*t/1.6)*1.1+.5*np.sin(2*np.pi*42*t)*np.sin(np.pi*t/1.6),.8)
+t=T_(.45); sfx("s_eteint",np.sin(2*np.pi*(1900*t))*np.exp(-t*90)*.5+np.sin(2*np.pi*(180*t-150*t*t))*np.exp(-t*12)+filtre(rng.randn(len(t)),.1+0*t)*np.exp(-t*24),.7)
+t=T_(2.2); sfx("s_fragment",sum(np.sin(2*np.pi*f(n)*t)*np.exp(-np.maximum(0,t-i*.17)*2.0)*(t>i*.17) for i,n in enumerate((93,92,88,81)))*(1+.25*np.sin(2*np.pi*6*t)),.42)

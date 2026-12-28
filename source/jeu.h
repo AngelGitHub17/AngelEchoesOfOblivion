@@ -1,7 +1,7 @@
 // Ce que les scènes du jeu partagent.
 #pragma once
 #include "moteur.h"
-enum{TITRE,PARTIES,PRONOM,CINE,JEU,SORTIE,CAB,RUE,FIN};
+enum{TITRE,PARTIES,PRONOM,CINE,JEU,SORTIE,CAB,RUE,BOUL,FIN};
 typedef struct{float x,z;bool a,b,x_,y,l,r,start,haut,bas,gauche,droite,touche,tient,lt,rt,bt;int tx,ty;}Entrees;
 extern Entrees In;extern int etat;extern float tEtat,noir,noirBut;extern bool camVite,pause_,journal_;
 extern Perso A,E_;
@@ -26,6 +26,14 @@ void noter(void);void suit(float dt);int formeA(void);void formeMet(int f);void 
 void rueEntre(void);void rueJoue(float dt);void rueCamera(Camera*c);void rueOmbres(void(*ombre)(float,float,float));void rueReperes(void);void rueDessine(void);void rueAmbiance(float dt);
 void rueHaut(void);void rueBas(void);void rueMenus(void);bool rueAction(const char*a);
 void rueVers(float dx,float dz);void rueFacteur(float*x,float*z);float rueRap(void);      // robot de test
+void rueReprend(void);void costumeCharge(void);     // la rue pendant la scène 4 : l'entrée dans le mur, puis la sortie
+// scène 4 : boul.c
+extern float limite;                                 // la limite de suie, en x
+void boulEntre(void);void boulJoue(float dt);void boulCamera(Camera*c);void boulOmbres(void(*ombre)(float,float,float));void boulLueurs(void);void boulDessine(void);void boulAmbiance(float dt);
+void boulHaut(void);void boulBas(void);void boulMenus(void);bool boulAction(const char*a);void boulRobot(void);
+// le combat : combat.c
+extern Perso clients[3];extern float stabilite;
+bool combatOn(void);void combatDebut(void(*fin)(void));void combatJoue(float dt);void combatMenus(void);void combatCamera(Camera*c);int combatCadrage(void);void combatLueurs(void);void combatHaut(void);void combatBas(void);void combatRobot(void);
 // sauvegardes : sauve.c
 typedef struct{bool pleine;int scene,minutes,pronom;}Resume;
 extern int partie;                                   // emplacement en cours, 0 à 2

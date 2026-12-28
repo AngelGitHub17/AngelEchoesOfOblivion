@@ -40,6 +40,7 @@ void renduInit(void);
 bool paquetLit(Paquet*p,const char*nom);void paquetLibere(Paquet*p);
 int modele(const Paquet*p,const char*nom);
 void renduDebut(float iod);                        // caméra, état 3D
+void coupe(int cote,float x);                       // 0 : rien ; 1 : garde le côté propre de la limite de suie ; 2 : le côté brûlé
 void lumiere(float ar,float ag,float ab,float dr,float dg,float db);
 void brouillard(float de,float a,float max,u32 couleur);
 void lampe(float x,float y,float z,float rayon,float r,float g,float b);
@@ -69,7 +70,7 @@ void persoDessine(Perso*p,float echelle);
 bool persoVers(Perso*p,float x,float z,float v,float dt);
 
 // ---------------------------------------------------------------- son.c
-enum{S_BIP,S_VALIDE,S_PAGE,S_PAS,S_FORME,S_TASSE,S_PORTE,S_TEL,S_VELO,S_RESOUT,S_CORDE,S_NB};
+enum{S_BIP,S_VALIDE,S_PAGE,S_PAS,S_FORME,S_TASSE,S_PORTE,S_TEL,S_VELO,S_RESOUT,S_CORDE,S_COUP,S_SORT,S_BARRIERE,S_SUIE,S_ETEINT,S_FRAGMENT,S_NB};
 void sonInit(void);void sonFin(void);void son(int s,float v);
 void musique(const char*nom);void musiqueMaj(float dt);
 
@@ -86,7 +87,7 @@ extern void(*actionTexte)(const char*);             // appelée pour chaque lign
 // ---------------------------------------------------------------- lieu.c
 typedef struct{char id[16],nom[40];float x,z,r,rx,rz;}Objet;
 typedef struct{char id[16];float x0,x1;Camera c;}Plan;
-typedef struct{char nom[48];float lx,lz,porte;Paquet decor;int nm,no,np,npt;float mur[96][4];Objet obj[12];Plan plan[6];struct{char id[16];float x,z,a;}pt[12];}Lieu;
+typedef struct{char nom[48];float lx,lz,porte;Paquet decor;int nm,no,np,npt;float mur[96][4];Objet obj[12];Plan plan[10];struct{char id[16];float x,z,a;}pt[12];}Lieu;
 extern Lieu lieu;
 bool lieuLit(const char*nom);
 bool lieuLibre(float x,float z,float r);

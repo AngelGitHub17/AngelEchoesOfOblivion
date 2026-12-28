@@ -6,8 +6,8 @@ void donneesFin(void){if(majPresente)romfsUnmount("maj");romfsExit();}
 FILE*ouvre(const char*nom){J("ouvre %s",chemin(nom));return majOuvrir(nom);}
 const char*chemin(const char*nom){static char p[256];return majChemin(nom,p,sizeof p);}
 Paquet objets;Camera cam;float temps;
-static DVLB_s*dvlb;static shaderProgram_s prog;static int uVp,uMdl,uLdir,uAmb,uDif,uLpos,uLcol,uTei,uPlus,uFog;
-static C3D_Tex atlas;static C3D_Mtx VP;
+static DVLB_s*dvlb;static shaderProgram_s prog;static int uVp,uMdl,uLdir,uAmb,uDif,uLpos,uLcol,uTei,uPlus,uFog,uSuie;
+static C3D_Tex atlas,tSuie;static C3D_Mtx VP;
 #define DYNMAX 3000
 static Som*dyn[2];static int dynN,dynB;
 void*lire(const char*nom,u32*t,bool lin){FILE*f=ouvre(nom);if(!f){J("ABSENT %s",nom);if(t)*t=0;return NULL;}
@@ -23,8 +23,9 @@ int modele(const Paquet*p,const char*nom){for(u32 i=0;i<p->nb;i++)if(!strncmp(p-
 void renduInit(void){
 	u32 t;void*sh=lire("scene.shbin",&t,true);dvlb=DVLB_ParseFile(sh,t);shaderProgramInit(&prog);shaderProgramSetVsh(&prog,&dvlb->DVLE[0]);
 #define U(v,n) v=shaderInstanceGetUniformLocation(prog.vertexShader,n)
-	U(uVp,"vp");U(uMdl,"mdl");U(uLdir,"ldir");U(uAmb,"amb");U(uDif,"dif");U(uLpos,"lpos");U(uLcol,"lcol");U(uTei,"teinte");U(uPlus,"plus");U(uFog,"fogp");
+	U(uVp,"vp");U(uMdl,"mdl");U(uLdir,"ldir");U(uAmb,"amb");U(uDif,"dif");U(uLpos,"lpos");U(uLcol,"lcol");U(uTei,"teinte");U(uPlus,"plus");U(uFog,"fogp");U(uSuie,"suie");
 	FILE*f=ouvre("atlas.t3x");if(f){Tex3DS_Texture x=Tex3DS_TextureImportStdio(f,&atlas,NULL,false);fclose(f);Tex3DS_TextureFree(x);}C3D_TexSetFilter(&atlas,GPU_LINEAR,GPU_LINEAR);
+	f=ouvre("suie.t3x");if(f){Tex3DS_Texture x=Tex3DS_TextureImportStdio(f,&tSuie,NULL,false);fclose(f);Tex3DS_TextureFree(x);C3D_TexSetWrap(&tSuie,GPU_CLAMP_TO_EDGE,GPU_REPEAT);C3D_TexSetFilter(&tSuie,GPU_LINEAR,GPU_LINEAR);}
 	for(int i=0;i<2;i++)dyn[i]=linearAlloc(DYNMAX*sizeof(Som));
 	paquetLit(&objets,"modeles.bin");}
 #define V(u,a,b,c,d) C3D_FVUnifSet(GPU_VERTEX_SHADER,u,a,b,c,d)
@@ -40,6 +41,10 @@ C3D_Mtx fils(const C3D_Mtx*p,float x,float y,float z,float rx,float ry,float rz)
 static void combine(bool alphaSommet){
 	for(int i=0;i<6;i++)C3D_TexEnvInit(C3D_GetTexEnv(i));
 	C3D_TexEnv*e=C3D_GetTexEnv(0);C3D_TexEnvSrc(e,C3D_Both,GPU_TEXTURE0,GPU_PRIMARY_COLOR,0);C3D_TexEnvFunc(e,C3D_RGB,GPU_MODULATE);C3D_TexEnvFunc(e,C3D_Alpha,alphaSommet?GPU_MODULATE:GPU_REPLACE);}
+// deux décors superposés : chacun ne garde que son côté d'une ligne irrégulière (gfx/suie.png), par le test alpha
+void coupe(int c,float x){combine(false);if(!c||!tSuie.data){C3D_TexBind(1,NULL);return;}C3D_TexBind(1,&tSuie);V(uSuie,.5f,.5f-x*.5f,.5f,0);
+	C3D_TexEnv*e=C3D_GetTexEnv(0);C3D_TexEnvSrc(e,C3D_Alpha,GPU_TEXTURE0,GPU_TEXTURE1,0);C3D_TexEnvOpAlpha(e,GPU_TEVOP_A_SRC_ALPHA,c==1?GPU_TEVOP_A_SRC_ALPHA:GPU_TEVOP_A_ONE_MINUS_SRC_ALPHA,GPU_TEVOP_A_SRC_ALPHA);C3D_TexEnvFunc(e,C3D_Alpha,GPU_MODULATE);
+	if(c==1){e=C3D_GetTexEnv(1);C3D_TexEnvInit(e);C3D_TexEnvSrc(e,C3D_RGB,GPU_PREVIOUS,GPU_TEXTURE1,0);C3D_TexEnvFunc(e,C3D_RGB,GPU_MODULATE);}}
 // la couleur va vers celle du ciel avec la distance ; à appeler après renduDebut
 void brouillard(float d0,float d1,float mx,u32 c){V(uFog,d0,1/(d1-d0),mx,0);C3D_TexEnv*e=C3D_GetTexEnv(1);C3D_TexEnvInit(e);C3D_TexEnvSrc(e,C3D_RGB,GPU_CONSTANT,GPU_PREVIOUS,GPU_PRIMARY_COLOR);C3D_TexEnvOpRgb(e,GPU_TEVOP_RGB_SRC_COLOR,GPU_TEVOP_RGB_SRC_COLOR,GPU_TEVOP_RGB_SRC_ALPHA);C3D_TexEnvFunc(e,C3D_RGB,GPU_INTERPOLATE);C3D_TexEnvColor(e,c);}
 void renduDebut(float iod){
@@ -48,7 +53,7 @@ void renduDebut(float iod){
 	C3D_BindProgram(&prog);C3D_AttrInfo*a=C3D_GetAttrInfo();AttrInfo_Init(a);AttrInfo_AddLoader(a,0,GPU_FLOAT,3);AttrInfo_AddLoader(a,1,GPU_FLOAT,2);AttrInfo_AddLoader(a,2,GPU_FLOAT,3);AttrInfo_AddLoader(a,3,GPU_UNSIGNED_BYTE,4);
 	C3D_TexBind(0,&atlas);combine(false);
 	C3D_DepthTest(true,GPU_GREATER,GPU_WRITE_ALL);C3D_CullFace(GPU_CULL_BACK_CCW);C3D_AlphaTest(true,GPU_GREATER,100);C3D_AlphaBlend(GPU_BLEND_ADD,GPU_BLEND_ADD,GPU_ONE,GPU_ZERO,GPU_ONE,GPU_ZERO);
-	C3D_FVUnifMtx4x4(GPU_VERTEX_SHADER,uVp,&VP);V(uLdir,-.32f,.66f,.68f,0);V(uFog,0,0,0,0);teinte(1,1,1,0,0,0);lampe(0,0,0,1,0,0,0);}
+	C3D_FVUnifMtx4x4(GPU_VERTEX_SHADER,uVp,&VP);V(uLdir,-.32f,.66f,.68f,0);V(uFog,0,0,0,0);V(uSuie,0,0,0,0);teinte(1,1,1,0,0,0);lampe(0,0,0,1,0,0,0);}
 static void melange(float o,bool add){combine(true);V(uFog,0,0,0,o);lumiere(1,1,1,0,0,0);lampe(0,0,0,1,0,0,0);C3D_DepthTest(true,GPU_GEQUAL,GPU_WRITE_COLOR);C3D_AlphaTest(true,GPU_GREATER,2);C3D_CullFace(GPU_CULL_NONE);
 	C3D_AlphaBlend(GPU_BLEND_ADD,GPU_BLEND_ADD,GPU_SRC_ALPHA,add?GPU_ONE:GPU_ONE_MINUS_SRC_ALPHA,GPU_ZERO,GPU_ONE);}
 void melangeAlpha(float o){melange(o,false);}

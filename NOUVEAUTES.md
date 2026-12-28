@@ -2,6 +2,19 @@
 
 Une partie par version : son texte devient celui de la release.
 
+## 0.4
+La quatrième scène du prologue, « Le fragment » : le numéro 12 existe, par morceaux. Et le premier combat du jeu.
+
+- Une boulangerie en deux versions superposées, séparées par une limite de suie
+- Le premier combat au tour par tour : l'ordre des tours, les compétences d'Angel et d'Elior, un objet
+- La Retenue : tu choisis la puissance d'Angel, et le lieu encaisse. En Libéré, la suie avance vraiment
+- Le changement de forme marche aussi en combat, sans rien changer aux forces d'Angel
+- Tout se joue aux boutons ou au stylet
+- Deux nouvelles musiques, de nouvelles notes dans le journal
+- Une partie terminée en 0.3 reprend directement devant le mur
+
+Jeu complet, à installer par-dessus l'ancienne version. Les sauvegardes sont gardées.
+
 ## 0.3
 La troisième scène du prologue, « Rue des Tilleuls » : un jour de marché, quatre voisins, et un mur là où devrait être le numéro 12.
 

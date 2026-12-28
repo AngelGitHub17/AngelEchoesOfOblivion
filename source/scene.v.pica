@@ -1,11 +1,12 @@
 ; Éclairage par sommet, lumière ponctuelle et brouillard
-.fvec vp[4], mdl[4], ldir, amb, dif, lpos, lcol, teinte, plus, fogp
+.fvec vp[4], mdl[4], ldir, amb, dif, lpos, lcol, teinte, plus, fogp, suie
 .constf k(0.0, 1.0, 0.00392157, 0.0)
 .alias zero k.xxxx
 .alias one k.yyyy
 .alias s255 k.zzzz
 .out outpos position
 .out outtc0 texcoord0
+.out outtc1 texcoord1
 .out outclr color
 .alias inpos v0
 .alias intex v1
@@ -24,6 +25,11 @@
 	dp4 r2.w, vp[3], r1
 	mov outpos, r2
 	mov outtc0, intex
+	mul r3.x, suie.x, r1.x
+	add r3.x, suie.y, r3.x
+	add r3.y, r1.y, r1.z
+	mul r3.y, suie.z, r3.y
+	mov outtc1.xy, r3.xy
 	dp3 r3.x, mdl[0], innrm
 	dp3 r3.y, mdl[1], innrm
 	dp3 r3.z, mdl[2], innrm

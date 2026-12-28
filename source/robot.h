@@ -3,6 +3,9 @@ static void robot(void){
 	static int im,et,att;im++;if(im%120==0&&etat!=FIN)J("im %d etat %d A %.2f %.2f E %.2f %.2f noir %.1f",im,etat,A.x,A.z,E_.x,E_.z,noir);
 	static int fini;if(im==1)for(int i=1;i<4;i++){char p[80];snprintf(p,80,"sdmc:/3ds/AngelEchoesOfOblivion/partie%d.sav",i);remove(p);}
 	if(AUTOTEST==3&&etat==TITRE&&tEtat>2&&!*lieuV&&!fini){static bool f;if(!f){f=true;varsVide();varMet("scene",3);varMet("vitesse",80);vitesseTexte=80;noir=1;J("robot : droit dans la rue");rueEntre();}return;}
+	if(AUTOTEST==4&&etat==TITRE&&tEtat>2&&!*lieuV&&!fini){static bool f;if(!f){f=true;varsVide();varMet("scene",4);varMet("rue",3);varMet("vitesse",80);vitesseTexte=80;noir=1;J("robot : droit au mur");rueReprend();}return;}
+	if(AUTOTEST==5&&etat==TITRE&&tEtat>2&&!*lieuV&&!fini){static bool f;if(!f){f=true;varsVide();varMet("scene",4);varMet("rue",4);varMet("boul",2);varMet("note_boul",1);varMet("vitesse",80);vitesseTexte=80;noir=1;J("robot : reprise au combat");boulEntre();}return;}
+	if(etat==BOUL&&!D.on){boulRobot();return;}
 	if(etat==TITRE&&tEtat>3){if(fini<2)In.a=true;return;}
 	if(etat==PARTIES){static int t;if(++t%40==0)In.a=true;return;}
 	if(etat==PRONOM&&tEtat>2.5f){static bool d;if(AUTOTEST==2&&!d){d=true;In.droite=true;}else In.a=true;}
