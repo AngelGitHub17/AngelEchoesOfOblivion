@@ -2,6 +2,17 @@
 
 Une partie par version : son texte devient celui de la release.
 
+## 1.0
+Le prologue, terminé et réglé.
+
+- Réglages dans le menu Pause : volume de la musique et des bruitages, vitesse du texte, façon de parler d'Angel
+- Avance rapide des dialogues en gardant R appuyé
+- En combat : une page d'aide (X), l'ordre inversé clairement signalé, et un bilan avec l'expérience gagnée
+- Une fois le prologue fini, on peut rejouer n'importe quelle scène sans toucher à sa partie
+- Corrigé : Angel ne compose plus de numéro quand il décroche le téléphone
+
+Jeu complet, à installer par-dessus l'ancienne version. Les sauvegardes sont gardées.
+
 ## 0.5
 Le prologue est complet, du matin au soir.
 

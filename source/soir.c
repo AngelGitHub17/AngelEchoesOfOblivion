@@ -47,7 +47,7 @@ bool soirAction(const char*a){
 	if(!strcmp(a,"barriere")){nBar=3;tBar=.01f;cadrer("verre");son(S_BARRIERE,.6f);return true;}
 	if(!strcmp(a,"assis")){assisE=true;noir=1;lieuPoint("elior_assis",&E_.x,&E_.z,&E_.a);cadrer("epaules");return true;}
 	if(!strcmp(a,"sonne")){sonne=true;tSonne=0;cadrer("tel");return true;}
-	if(!strcmp(a,"decroche")){sonne=false;tel=true;son(S_TEL,.4f);return true;}
+	if(!strcmp(a,"decroche")){sonne=false;tel=true;son(S_DECLIC,.5f);return true;}
 	if(!strcmp(a,"silence")){musique("");return true;}
 	if(!strcmp(a,"glisse")){glisse_=true;return true;}
 	return false;}
@@ -111,7 +111,7 @@ void soirBas(void){
 	txt(16,112,1,OR_,GAUCHE,288,"Quand tu veux, va t’asseoir à la table.");txt(16,166,1,GRIS,GAUCHE,0,"B : courir");int o=objet();bouton(8,194,98,40,o>=0,"A",o>=0&&!strcmp(lieu.obj[o].id,"table")?"Table":"Voir");bouton(111,194,98,40,true,"X","Notes");bouton(214,194,98,40,true,"Y","Forme");}
 #ifdef AUTOTEST
 void soirRobot(void){
-	static int k,bl;if(ailleurs()||*plan||assis||noir>.2f||mueEnCours()||!var("soir_vu"))return;static const struct{float x,z;const char*id;}R[]={{3.6f,1.6f,NULL},{2.95f,.85f,"fenetre"},{3.7f,2.0f,NULL},{3.6f,5.2f,NULL},{1.05f,4.95f,"manuscrit"},{3.6f,5.2f,NULL},{5.2f,4.5f,"table"}};if(k>6)return;
+	static int k,bl;if(ailleurs()||*plan||assis||noir>.2f||mueEnCours()||!var("soir_vu"))return;if(k>6)k=0;static const struct{float x,z;const char*id;}R[]={{3.6f,1.6f,NULL},{2.95f,.85f,"fenetre"},{3.7f,2.0f,NULL},{3.6f,5.2f,NULL},{1.05f,4.95f,"manuscrit"},{3.6f,5.2f,NULL},{5.2f,4.5f,"table"}};
 	float dx=R[k].x-A.x,dz=R[k].z-A.z,d=hypotf(dx,dz);if(d>.12f&&++bl<400){In.x=dx/d*fminf(1,d*3);In.z=dz/d*fminf(1,d*3);return;}if(bl>=400)J("ROBOT bloque soir %d en %.2f %.2f",k,A.x,A.z);bl=0;
 	if(R[k].id){for(int i=0;i<lieu.no;i++)if(!strcmp(lieu.obj[i].id,R[k].id))A.a=atan2f(lieu.obj[i].rx-A.x,lieu.obj[i].rz-A.z);int o=objet();if(o<0||strcmp(lieu.obj[o].id,R[k].id))J("ROBOT soir : %s hors de portee",R[k].id);else In.a=true;}k++;}
 #endif

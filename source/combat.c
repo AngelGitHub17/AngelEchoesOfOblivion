@@ -20,7 +20,7 @@ static const char*PAL[3]={"Retenu","Ouvert","Libéré"},*PALD[3]={"Dégâts × 0
 static const float FOIS[3]={.8f,1,1.6f};
 typedef struct{const char*nom;Perso*p;float x,z,a,pv,pvm,vu,secoue,garde,male,empr;int att,mag,def,res,vit,repos[3],nMale;bool hors;}Comb;      // vu : PV affichés
 static Comb C[5];Perso clients[3];float limite=4,stabilite=100;
-static int phase,ordre[5],nOrdre,pos,manche,qui,nv,sel,selC,action_,cible_,palier,derniere,thes;static float t_,duree,stabVue,tremble;static bool fait,inverse,annonce,dit3,ditL,ditB,ditT,aide1;static void(*fin_)(void);
+static int phase,ordre[5],nOrdre,pos,manche,qui,nv,sel,selC,action_,cible_,palier,derniere,thes;static float t_,duree,stabVue,tremble;static bool aide;static bool fait,inverse,annonce,dit3,ditL,ditB,ditT,aide1;static void(*fin_)(void);
 static struct{float x,y,z,t;char s[20];u32 c;}pop[8];
 bool combatOn(void){return phase!=REPOS_;}
 static void montre(const Comb*c,u32 col,const char*f,...){static int k;k=(k+1)%8;pop[k].x=c->p->x;pop[k].z=c->p->z;pop[k].y=1.95f*c->p->corps->taille+.05f;pop[k].t=1.3f;pop[k].c=col;va_list a;va_start(a,f);vsnprintf(pop[k].s,20,f,a);va_end(a);}
@@ -38,7 +38,7 @@ static void ouvreTour(void){
 	Comb*c=&C[qui];phase=TOUR;t_=.45f;fait=false;for(int k=0;k<3;k++)if(c->repos[k])c->repos[k]--;
 	if(qui>1&&c->nMale>0){int d=calcul(10,C[1].mag,c->res,c->male);c->nMale--;eclats(c,0x40C070FF,10,.8f);frappe(qui,d);t_=.9f;}}
 static void suivant(void){
-	if(!restants()){phase=GAGNE;t_=1.1f;return;}
+	if(!restants()){phase=GAGNE;t_=3.2f;tremble=0;return;}
 	do pos++;while(pos<nOrdre&&C[ordre[pos]].hors);
 	if(pos>=nOrdre){manche++;inverse=annonce&&stabilite<50;if(stabilite>=50)annonce=false;trie(ordre,&nOrdre,inverse);pos=0;J("combat manche %d stabilite %.0f inverse %d A %.0f E %.0f",manche,stabilite,inverse,C[0].pv,C[1].pv);
 		qui=ordre[0];ouvreTour();if(manche==2)dialogue("combat_tour2",NULL);else if(manche==3&&!dit3){dit3=true;dialogue("combat_tour3",NULL);}return;}
@@ -47,7 +47,7 @@ void combatDebut(void(*f)(void)){
 	fin_=f;memset(C,0,sizeof C);memset(pop,0,sizeof pop);static const Comb B[5]={{.nom="Angel",.x=1.9f,.z=6.4f,.a=PI-.55f,.pvm=105,.att=11,.mag=16,.def=9,.res=12,.vit=12},{.nom="Elior",.x=6.2f,.z=6.6f,.a=PI+.55f,.pvm=120,.att=10,.mag=14,.def=13,.res=14,.vit=9},
 		{.nom="Client de gauche",.x=2.8f,.z=4.35f,.a=-.2f,.pvm=70,.att=10,.mag=4,.def=4,.res=6,.vit=8},{.nom="Client du milieu",.x=4.05f,.z=4.1f,.pvm=70,.att=10,.mag=4,.def=4,.res=6,.vit=7},{.nom="Client de droite",.x=5.3f,.z=4.35f,.a=.2f,.pvm=70,.att=10,.mag=4,.def=4,.res=6,.vit=6}};
 	for(int i=0;i<5;i++){C[i]=B[i];C[i].pv=C[i].vu=C[i].pvm;C[i].p=i==0?&A:i==1?&E_:&clients[i-2];C[i].p->x=C[i].x;C[i].p->z=C[i].z;C[i].p->a=C[i].a;C[i].p->vit=0;}
-	stabilite=stabVue=100;limite=4;manche=1;inverse=annonce=dit3=ditL=ditB=ditT=aide1=false;palier=1;derniere=-1;thes=2;nv=sel=0;tremble=0;trie(ordre,&nOrdre,false);pos=0;qui=ordre[0];camVite=true;ouvreTour();dialogue("combat_tour1",NULL);J("combat debut");}
+	stabilite=stabVue=100;limite=4;manche=1;aide=false;inverse=annonce=dit3=ditL=ditB=ditT=aide1=false;palier=1;derniere=-1;thes=2;nv=sel=0;tremble=0;trie(ordre,&nOrdre,false);pos=0;qui=ordre[0];camVite=true;ouvreTour();dialogue("combat_tour1",NULL);J("combat debut");}
 // ------------------------------------------------ actions
 static int cibleDe(int a){return a==ECHO?(derniere<0?ENNEMI:ACT[derniere].cible):ACT[a].cible;}
 static int slot(int a){for(int k=0;k<3;k++)if(qui<2&&COMP[qui][k]==a)return k;return -1;}
@@ -105,6 +105,8 @@ static void valide(int a){
 void combatMenus(void){
 	if(phase!=CHOIX||noir>.3f||mueEnCours())return;
 	if(In.start){pause_=true;return;}
+	if(aide){if(In.a||In.b||In.x_||In.touche){aide=false;son(S_PAGE,.4f);}return;}
+	if(nv==0&&(In.x_||dans(226,32,88,24))){aide=true;son(S_PAGE,.5f);return;}
 	if(In.y&&manche>1&&qui==0&&nv==0){mueVers(!formeA());return;}
 	if(qui==0&&manche>1){int p=palier;if(In.l)palier=palier>0?palier-1:0;if(In.r)palier=palier<2?palier+1:2;for(int i=0;i<3;i++)if(dans(6+i*104,186,100,28))palier=i;if(p!=palier){son(S_BIP,.5f);J("combat palier %d",palier);return;}}
 	if(nv&&(In.b||dans(226,32,88,24))){nv=nv==3&&slot(action_)>=0?1:0;son(S_PAGE,.4f);return;}
@@ -148,9 +150,13 @@ void combatHaut(void){
 static void puce(float x,int i,bool act,bool loin){cadre(x,3,28,26,loin?0xFF201420:0xFF38243C,act?OR_:TRAIT);if(i<2)portrait(x+3,4,22,C[i].nom,formeA()*(i==0),0,false);else txt(x+14,8,1,loin?ETEINT:0xFF70A0FF,CENTRE,0,"%s",i==2?"G":i==3?"M":"D");if(loin)rect(x+2,5,24,22,0x90180D1C);}
 void combatBas(void){
 	if(D.on){conversation();return;}
-	int k=0;for(int i=pos;i<nOrdre&&k<8;i++)if(!C[ordre[i]].hors)puce(60+32*k++,ordre[i],i==pos,false);int o2[5],n2;trie(o2,&n2,annonce&&stabilite<50);for(int i=0;i<n2&&k<8;i++)puce(60+32*k++,o2[i],false,true);txt(8,8,1,GRIS,GAUCHE,0,"Ordre");
-	if(phase!=CHOIX){txt(160,90,2,CLAIR,CENTRE,0,"%s",phase==GAGNE?"Le calme revient.":C[qui].nom);if(phase==AGIT)txt(160,116,1,GRIS,CENTRE,0,"%s",ACT[action_].nom);return;}
+	int k=0;for(int i=pos;i<nOrdre&&k<8;i++)if(!C[ordre[i]].hors)puce(60+32*k++,ordre[i],i==pos,false);int o2[5],n2;trie(o2,&n2,annonce&&stabilite<50);for(int i=0;i<n2&&k<8;i++)puce(60+32*k++,o2[i],false,true);txt(8,8,1,inverse?0xFF80A0FF:GRIS,GAUCHE,0,inverse?"Inversé":"Ordre");
+	if(aide){rect(0,0,320,240,FOND);txt(160,4,2,OR_,CENTRE,0,"Le combat");rect(16,28,288,1,OR_);static const char*T[4][2]={{"Repos","Une compétence utilisée doit se reposer."},{"Retenue","Plus Angel frappe fort, plus le lieu s’abîme."},{"Stabilité","Sous 50, une règle change au tour suivant. Accord en rend 25, et frapper en Retenu en rend 5."},{"Ordre","En haut : qui agit, puis le tour suivant, grisé."}};
+		static const int Y[4]={34,76,118,176};for(int i=0;i<4;i++){txt(16,Y[i],1,OR_,GAUCHE,0,"%s",T[i][0]);txt(16,Y[i]+16,1,CLAIR,GAUCHE,290,"%s",T[i][1]);}txt(160,220,1,GRIS,CENTRE,0,"A ou écran : revenir au combat");return;}
+	if(phase==GAGNE){int x=var("xp")+10;txt(160,66,2,CLAIR,CENTRE,0,"Le calme revient.");txt(160,104,1,OR_,CENTRE,0,"Expérience + 10");jauge(70,126,180,10,x/80.f*doux((3.2f-t_)/1.6f),OR_);txt(160,142,1,GRIS,CENTRE,0,"Niveau 1 : %d / 80",x);txt(160,170,1,GRIS,CENTRE,0,"Combat fini en %d tours",manche);return;}
+	if(phase!=CHOIX){txt(160,90,2,CLAIR,CENTRE,0,"%s",C[qui].nom);if(phase==AGIT)txt(160,116,1,GRIS,CENTRE,0,"%s",ACT[action_].nom);return;}
 	txt(8,36,2,OR_,GAUCHE,0,"%s",nv==3?"Sur qui ?":C[qui].nom);
+	if(!nv){cadre(226,32,88,24,0xFF2A1826,TRAIT);txt(270,36,1,GRIS,CENTRE,0,"X : aide");}
 	if(nv){cadre(226,32,88,24,0xFF2A1826,TRAIT);txt(270,36,1,GRIS,CENTRE,0,"B : retour");}
 	if(nv==0){static const char*N[4]={"Attaquer","Compétence","Objet","Attendre"};for(int i=0;i<4;i++){bool ok=manche==1?i==qui:i!=2||thes>0;float x=6+(i%2)*158,y=60+(i/2)*46;cadre(x,y,150,42,i==sel&&ok?ROUGE_:0xFF2A1826,i==sel?OR_:TRAIT);txt(x+75,y+10,2,ok?CLAIR:ETEINT,CENTRE,0,"%s",N[i]);}}
 	else{int o[3],n=nv==1?3:nv==2?1:cibles(o);for(int i=0;i<n;i++){float y=60+i*40;bool s=i==selC,ok=true;const char*nm;char d[24]="";
@@ -158,7 +164,10 @@ void combatBas(void){
 			cadre(6,y,308,36,s&&ok?ROUGE_:0xFF2A1826,s?OR_:TRAIT);txt(18,y+7,2,ok?CLAIR:ETEINT,GAUCHE,0,"%s",nm);txt(302,y+11,1,ok?0xFFA0D0F0:ETEINT,DROITE,0,"%s",d);}}
 	if(qui==0&&manche>1){static const u32 F[3]={0xFF5C4030,0xFF4A2C60,0xFF2020A8};if(nv==0)txt(8,164,1,GRIS,GAUCHE,0,"Retenue : L et R");if(nv==0)txt(312,164,1,GRIS,DROITE,0,"Y : forme");for(int i=0;i<3;i++){float x=6+i*104;cadre(x,186,100,28,i==palier?F[i]:0xFF201420,i==palier?OR_:TRAIT);txt(x+50,189,2,i==palier?CLAIR:ETEINT,CENTRE,0,"%s",PAL[i]);}txt(160,219,1,palier==2?0xFF80A0FF:GRIS,CENTRE,0,"%s",PALD[palier]);}}
 #ifdef AUTOTEST
-void combatRobot(void){ // TEST=4 : Libéré autant que possible ; sinon : Retenu, Écho, Accord, Emprise, thé
+void combatRobot(void){
+	if(AUTOTEST==7){ // trois coups en Libéré sur trois clients : la Stabilité passe sous 50, l'ordre doit s'inverser
+		static int t7;if(phase!=CHOIX||D.on||++t7%14)return;if(aide){In.a=true;return;}static bool vu;if(!vu&&manche==2){vu=true;In.x_=true;return;}if(manche>1&&qui==0&&palier<2&&stabilite>=50){In.r=true;return;}
+		if(nv==3&&action_==ATT){int o[3],n=cibles(o);for(int i=0;i<n;i++)if(C[o[i]].pv>C[o[selC]].pv)selC=i;In.a=true;return;}int b=manche==1?(qui?1:0):qui||manche==5?3:0;if(nv==0){if((sel&1)!=(b&1)){In.droite=true;return;}if((sel&2)!=(b&2)){In.bas=true;return;}}In.a=true;return;} // TEST=4 : Libéré autant que possible ; sinon : Retenu, Écho, Accord, Emprise, thé
 	static int t;if(phase!=CHOIX||D.on||mueEnCours()||++t%14)return;bool fort=AUTOTEST==4;
 	if(qui==0&&manche>1){int v=fort?2:manche==2?0:1;if(palier!=v){if(palier<v)In.r=true;else In.l=true;return;}if(!fort&&manche==2&&formeA()==0&&nv==0){In.y=true;return;}}
 	int a=ATT;if(manche==1)a=qui?BARR:ATT;else if(qui==0){if(fort)a=permis(RESO)?RESO:ATT;else a=manche==2?ECHO:manche==3?ACCORD:permis(RESO)?RESO:ATT;}else a=fort?(permis(MALE)?MALE:ATT):manche==2?EMPR:manche==3?THE:permis(BARR)?BARR:ATT;

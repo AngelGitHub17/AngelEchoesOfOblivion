@@ -2,7 +2,7 @@
 
 JRPG au tour par tour pour Nintendo 3DS. **Jeu, univers et personnages : DidiKaria.**
 
-Version 0.5 : le prologue complet, en six scènes, du matin au soir. Se déplacer, regarder, changer de forme, interroger, combattre au tour par tour, tenir un journal, sauvegarder.
+Version 1.0 : le prologue complet, en six scènes, du matin au soir. Se déplacer, regarder, changer de forme, interroger, combattre au tour par tour, tenir un journal, sauvegarder.
 
 | Touche | Action |
 | --- | --- |

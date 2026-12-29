@@ -72,6 +72,7 @@ bool persoVers(Perso*p,float x,float z,float v,float dt);
 // ---------------------------------------------------------------- son.c
 enum{S_BIP,S_VALIDE,S_PAGE,S_PAS,S_FORME,S_TASSE,S_PORTE,S_TEL,S_VELO,S_RESOUT,S_CORDE,S_COUP,S_SORT,S_BARRIERE,S_SUIE,S_ETEINT,S_FRAGMENT,S_DECLIC,S_SONNE,S_NB};
 void sonInit(void);void sonFin(void);void son(int s,float v);
+extern int volMus,volBruit;
 void musique(const char*nom);void musiqueMaj(float dt);
 
 // ---------------------------------------------------------------- texte.c
