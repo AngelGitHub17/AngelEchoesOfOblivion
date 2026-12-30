@@ -201,4 +201,6 @@ limite().save(R+"/gfx/suie.png")
 PEAU=(242,228,232,255); YN=((74,30,96),)*2
 case("v_nox",visage(YN,(168,166,184),(222,222,234))); case("v_nox_n",visage(YN,(168,166,184),(222,222,234),sourire=False)); case("v_nox_f",visage(YN,(168,166,184),(222,222,234),ferme=1))
 PEAU=(255,224,208,255)
+# --- version 1.1 : la plaque du cabinet
+im=Image.new("RGBA",(256,256),(206,164,92,255)); d=D(im); d.rectangle((6,6,249,249),outline=(120,84,42,255),width=7); ecrit_(d,128,78,"ANGEL",62,(70,40,24,255)); d.line((60,122,196,122),fill=(120,84,42,255),width=5); ecrit_(d,128,176,"CABINET",40,(70,40,24,255)); case("plaque_c",im)
 atlas.save(R+"/gfx/atlas.png")

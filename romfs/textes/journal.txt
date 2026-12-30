@@ -20,3 +20,7 @@ note_fragment|Le fragment|« Tu as déjà oublié une fois. Tu oublieras encore.
 note_verite|Ce que j’ai dit à Hélène|La vérité : la boutique existe, et elle a brûlé. Les deux.
 note_attendre|Ce que j’ai dit à Hélène|J’ai une piste, il me faut du temps. Elle a compris que je cachais quelque chose.
 note_frere|« Quel frère ? »|Hélène ne connaît plus Paul. Sur la photographie, sa place est vide.
+note_pain|Le pain|Il était dans la cuisine d’Hélène, encore tiède. Elle n’achète jamais ce pain-là. Je le garde.
+note_assiettes|Les deux assiettes|Hélène vit seule. Ce matin, elle a mis la table pour deux, et n’a pas pu ranger la seconde.
+note_aube|Hélène, à l’aube|Elle cherchait devant le mur, sans savoir quoi. Il y a un pain dans sa cuisine. Il y est resté.
+note_pourquoi|Pourquoi pas nous ?|Elle a oublié son frère, pas nous. Le côté propre du 12 s’est éteint quand j’ai ramassé le fragment.

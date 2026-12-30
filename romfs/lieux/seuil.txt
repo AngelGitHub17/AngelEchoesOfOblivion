@@ -1,0 +1,31 @@
+# Devant le cabinet. Écrit par outils/seuil.py
+nom Devant le cabinet
+taille 16.00 5.40
+mur 0.68 2.53 1.12 2.97
+mur 14.48 2.53 14.92 2.97
+mur 9.10 0.40 10.90 1.12
+mur 4.20 0.10 5.30 0.52
+mur 11.30 0.10 12.50 0.52
+mur 5.95 0.00 7.65 0.45
+mur 2.86 2.96 3.14 3.24
+# objet nom x z rayon regard_x regard_z texte affiché
+objet helene 6.90 2.00 1.40 6.90 1.35 Hélène
+objet boite 5.55 0.90 0.95 5.55 0.00 La boîte aux lettres
+objet plaque 8.05 0.90 0.95 8.05 0.00 La plaque
+objet banc 10.00 1.70 1.10 10.00 0.80 Le banc
+objet partir 14.90 1.60 1.30 16.50 1.60 Partir
+# plan nom x0 x1, caméra x y z, cible x y z, angle
+plan large -1 60 4.90 1.75 7.60 6.10 1.30 0.60 42
+plan helene -1 60 4.55 1.52 3.15 6.95 1.24 1.30 32
+plan angel -1 60 7.75 1.50 3.35 5.10 1.22 2.00 36
+plan sac -1 60 5.55 1.42 2.95 6.72 0.80 1.42 36
+plan loin -1 60 13.05 1.50 5.45 12.72 1.10 1.90 40
+plan poche -1 60 13.35 1.42 3.75 12.32 1.12 2.00 36
+# point nom x z angle
+point angel 1.60 2.10 1.571
+point elior 0.60 2.45 1.571
+point helene 6.90 1.35 -1.45
+point devant 5.10 2.00 1.86
+point derriere 4.15 2.45 1.86
+point fin_angel 12.20 2.00 1.35
+point fin_elior 13.20 1.80 -1.50

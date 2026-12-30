@@ -14,8 +14,9 @@ static void finOuverture(void){etape(QUESTIONS);}
 static void finQuestion(void){if(posee(1,2)){zz=.415f;zx=384;zy=256;etape(PHOTO);tEtat=0;}else sauve();}
 static void finScene(void){finie=true;noirBut=1;}
 void tailleurCharge(void){static bool la;if(la)return;la=true;paquetLit(&pT,"persos/tailleur.bin");corpsTailleur=corps(&pT,"t_",.84f,.205f);}
+void marchalCharge(void){static bool la;if(la)return;la=true;paquetLit(&pM,"persos/marchal.bin");corpsHelene=corps(&pM,"h_",.86f,.21f);corpsPaul=corps(&pM,"p_",.93f,.25f);corpsPaul.nu=modele(&pM,"p_nu");}
 static void charge_(void){
-	tailleurCharge();if(!pret){pret=true;paquetLit(&pM,"persos/marchal.bin");corpsHelene=corps(&pM,"h_",.86f,.21f);corpsPaul=corps(&pM,"p_",.93f,.25f);corpsPaul.nu=modele(&pM,"p_nu");mTel=modele(&pM,"telephone");mComb=modele(&pM,"combine");mPhoto=modele(&pM,"photo");shPhoto=C2D_SpriteSheetLoad(chemin("photo.t3x"));portraitsCabinet();legendes=lire("textes/photo.txt",NULL,false);}
+	tailleurCharge();marchalCharge();if(!pret){pret=true;mTel=modele(&pM,"telephone");mComb=modele(&pM,"combine");mPhoto=modele(&pM,"photo");shPhoto=C2D_SpriteSheetLoad(chemin("photo.t3x"));portraitsCabinet();legendes=lire("textes/photo.txt",NULL,false);}
 	textesLit("textes/cabinet.txt");nAnciens=0;tenueAngel=1;
 	memset(&A,0,sizeof A);memset(&E_,0,sizeof E_);memset(&H,0,sizeof H);memset(&P_,0,sizeof P_);A.corps=&corpsTailleur;E_.corps=&corpsElior;H.corps=&corpsHelene;P_.corps=&corpsPaul;
 	lieuPoint("angel",&A.x,&A.z,&A.a);lieuPoint("elior",&E_.x,&E_.z,&E_.a);lieuPoint("helene",&H.x,&H.z,&H.a);lieuPoint("paul",&P_.x,&P_.z,&P_.a);

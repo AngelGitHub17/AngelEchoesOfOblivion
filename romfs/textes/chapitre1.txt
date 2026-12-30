@@ -1,0 +1,149 @@
+# CHAPITRE 1, scène 1 : Une place vide. Les répliques d'Hélène, d'Angel et d'Elior viennent du dossier ; les questions en plus, les voisins du lendemain et les descriptions sont une PROPOSITION.
+
+# --- Angel a dit la vérité : devant le cabinet
+[seuil_arrivee]
+@plan large
+|0|Hélène attend devant le cabinet, un sac en papier dans les mains.
+@plan helene
+Hélène|0|Il était dans ma cuisine. Je n’achète jamais ce pain-là.
+@plan angel
+Angel|0|Vous savez qui l’a posé ?
+@plan helene
+Hélène|2|Non. Mais j’ai mis deux assiettes, ce matin. Je vis seule.
+@plan sac
+|0|Elle tend le sac. Il est encore tiède.
+@pain
++pain=1
++note_pain=1
+@plan libre
+
+[helene_seuil]
+Hélène|0|Vous avez une question ?
+?helene_pain|Le pain
+?helene_assiettes|Les deux assiettes
+?helene_rien|La laisser rentrer
+
+[helene_pain]
+Angel|0|Quand l’avez-vous trouvé ?
+Hélène|2|À six heures. Il était brûlant. Ma porte était fermée à clé.
++su_pain=1
+
+[helene_assiettes]
+Angel|2|Et la deuxième assiette ?
+Hélène|2|Je l’ai regardée longtemps. Puis je l’ai laissée. Ça m’aurait gênée de la ranger.
++note_assiettes=1
+
+[helene_rien]
+Hélène|0|Si vous trouvez à qui elle est, l’assiette… Vous me direz ?
+Angel|3|Vous serez la première.
++helene_partie=1
+@rentre
+
+[seuil_boite]
+|0|Deux publicités, une facture.
+Elior|0|La facture est à ton nom.
+Angel|0|Les publicités sont à toi.
++vu_boite=1
+
+[seuil_plaque]
+|0|« Angel, cabinet. » Quelqu’un l’a frottée ce matin.
+Elior|0|Elle était sale.
++vu_plaque=1
+
+[seuil_banc]
+|0|Un banc pour deux. Hélène n’occupait que la moitié gauche.
++vu_banc=1
+
+# --- Angel a préféré attendre : rue des Tilleuls, depuis l'aube
+[aube_arrivee]
+@plan aube
+|0|Rue des Tilleuls. Hélène est là depuis l’aube, la main sur le mur.
+@plan aubeh
+Hélène|2|Vous aviez trouvé quelque chose. Alors je cherche aussi.
+@plan aubea
+Angel|0|Qu’est-ce que vous cherchez ?
+@plan aubeh
+Hélène|2|C’est ça, le pire. Je ne sais pas.
+?aube_froid|Vous êtes gelée.
+?aube_promesse|Nous cherchons aussi.
+?aube_porte|Et si on sonne chez vous ?
+
+[aube_encore]
+?aube_froid|Vous êtes gelée.
+?aube_promesse|Nous cherchons aussi.
+?aube_porte|Et si on sonne chez vous ?
+
+[aube_froid]
+@plan aubea
+Angel|2|Vous êtes gelée. Rentrez vous réchauffer.
+@plan aubeh
+Hélène|0|Je n’ai pas froid. J’ai oublié d’avoir froid.
+@convaincre
+
+[aube_promesse]
+@plan aubea
+Angel|0|Nous cherchons aussi. Laissez-nous faire.
+@plan aubeh
+Hélène|0|Vous m’avez demandé du temps. Je vous le donne. Ici.
+@convaincre
+
+[aube_porte]
+@plan aubea
+Angel|0|Et si quelqu’un sonne chez vous, ce matin ?
+@plan aubeh
+|0|Elle regarde sa main, puis la rue.
+@lache
+Hélène|2|Il y a un pain dans ma cuisine. Je ne l’ai pas acheté.
+@plan aubea
+Angel|0|Gardez-le. Et rentrez.
+@plan aubeh
+Hélène|0|Vous me direz ? Même si c’est moi qui me trompe ?
+@plan aubea
+Angel|3|Vous serez la première.
++note_aube=1
+@rentre
+@plan libre
+
+[l_fleuriste]
+Le fleuriste|0|Votre dame, au mur… J’arrive à cinq heures. Elle était là avant moi.
+|0|Il frotte sa manche. La farine ne part pas.
++l_fleuriste=1
+
+[l_fille]
+La petite fille|0|On saute une fois devant le mur. C’est la règle.
+Angel|0|Hier, c’était deux.
+La petite fille|1|Non.
++l_fille=1
+
+[l_facteur]
+Le facteur|0|Je n’ai pas ralenti, ce matin. Vous m’y faites penser.
+|0|Il regarde le mur comme on cherche un mot.
++l_facteur=1
+
+[l_dame]
+La vieille dame|1|Tiens. Ça ne sent plus rien, ce matin.
++l_dame=1
+
+[l_marchande]
+La marchande|0|Hier soir, j’ai coupé du fromage pour deux. Mon mari n’en mange pas.
+Angel|0|Alors pour qui ?
+La marchande|0|…Pour du pain, je crois.
+
+[l_mur]
+|0|Les briques sont froides. Un mur, tout simplement.
+Angel|2|Il n’a pas l’air de savoir, lui non plus.
+
+# --- dans les deux cas
+[depart]
+@plan loin
+Angel|2|Elle a oublié son frère. Pas nous. Pourquoi pas nous ?
+Elior|0|Demande plutôt pourquoi c’est arrivé hier soir.
+@poche
+@plan poche
+|0|Angel touche la poche où se trouve le fragment.
+Angel|2|Le côté propre s’est éteint quand je l’ai ramassé.
+@plan loin
+Elior|0|On n’en sait rien.
+Angel|0|Tu m’avais dit non.
+Elior|0|Je te dis non tous les jours. Ce n’est pas une preuve.
++note_pourquoi=1

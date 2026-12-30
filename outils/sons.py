@@ -191,3 +191,19 @@ soir()
 t=T_(.30); c_=lambda d,h,a: a*np.sin(2*np.pi*h*np.maximum(0,t-d))*np.exp(-np.maximum(0,t-d)*70)*(t>=d)
 sfx("s_declic",c_(0,2300,.7)+c_(.075,1500,1)+c_(.075,320,1.1)+.5*filtre(rng.randn(len(t)),.5+0*t)*np.exp(-np.abs(t-.078)*160),.8)
 t=T_(1.9); g_=((t<.75)|((t>.95)&(t<1.7)))*1.; g_=np.convolve(g_,np.ones(90)/90,'same'); sfx("s_sonne",g_*(np.sin(2*np.pi*1180*t)+.7*np.sin(2*np.pi*1490*t)+.3*np.sin(2*np.pi*2960*t))*(.55+.45*np.sign(np.sin(2*np.pi*21*t))),.42)
+
+# --- version 1.1 : « Une place vide ». Un duo dont la seconde voix manque : le piano pose sa phrase, puis laisse la place d'une réponse qui ne vient pas
+def absence():
+    q=60/66; ev=[]; pr=[(38,[57,60,65]),(34,[58,62,65]),(41,[57,60,64]),(36,[55,60,64]),(38,[57,60,65]),(43,[58,62,65]),(45,[57,61,64]),(45,[55,61,64]),(34,[58,62,65]),(36,[58,60,64]),(41,[57,60,65]),(38,[57,60,65]),(43,[58,62,65]),(45,[57,61,64]),(38,[57,62,65]),(38,[57,62,65])]
+    for m,(b,ac) in enumerate(pr):
+        t0=m*4*q; ev.append((t0,piano(b,4*q,.42),.36))
+        for i,k in enumerate((1,2,3)): ev.append((t0+k*q+rng.uniform(0,.012),piano(ac[i],1.8*q,.22),.42+.04*i))
+        if m%4>1:
+            for n in ac: ev.append((t0,cordes(n,4*q,.012,1.7),.62))
+    def voix(k,notes):
+        for n,d in notes:
+            if n: ev.append((k*q+rng.uniform(0,.015),piano(n,d*q,.48),.52)); ev.append((k*q,boite_m(n+12,d*q,.022),.60))
+            k+=d
+    voix(0,((0,1),(69,1),(74,1),(72,1),(70,3),(65,1))); voix(16,((0,1),(69,1),(74,1),(76,1),(77,2.5),(76,.5),(74,1))); voix(32,((0,1),(74,1),(77,1),(74,1),(76,2),(72,2))); voix(48,((0,1),(70,1),(74,1),(79,1),(76,2),(73,2),(74,6)))
+    ecrit("absence",boucle(64*q,ev,3.2,.34),.70); vers_ima("absence")
+absence()

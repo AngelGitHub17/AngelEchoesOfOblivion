@@ -1,7 +1,7 @@
 // Ce que les scènes du jeu partagent.
 #pragma once
 #include "moteur.h"
-enum{TITRE,PARTIES,PRONOM,CINE,JEU,SORTIE,CAB,RUE,BOUL,SOIR,FIN};
+enum{TITRE,PARTIES,PRONOM,CINE,JEU,SORTIE,CAB,RUE,BOUL,SOIR,FIN,CHAPITRE,SEUIL};
 typedef struct{float x,z;bool a,b,x_,y,l,r,start,haut,bas,gauche,droite,touche,tient,lt,rt,bt;int tx,ty;}Entrees;
 extern Entrees In;extern int etat;extern float tEtat,noir,noirBut;extern bool camVite,pause_,journal_;
 extern Perso A,E_;
@@ -19,7 +19,7 @@ void cabJoue(float dt);void cabCamera(Camera*c);void cabOmbres(void(*ombre)(floa
 void cabHaut(void);void cabBas(void);bool cabMenus(void);bool cabAction(const char*a);bool cabLibre(void);
 int qui_(void);int quoi_(void);                      // la question choisie (robot de test)
 extern Corps corpsTailleur,corpsHelene,corpsPaul;
-void tailleurCharge(void);
+void tailleurCharge(void);void marchalCharge(void);
 // Angel et Elior, partagés avec la scène 1 (main.c)
 void noter(void);void suit(float dt);int formeA(void);void formeMet(int f);void mueVers(int f);bool mueEnCours(void);bool mueJoue(float dt,Pose*p);float mueForce(void);const Corps*corpsTenue(int f);
 // scène 3 : rue.c
@@ -37,6 +37,11 @@ bool combatOn(void);void combatDebut(void(*fin)(void));void combatJoue(float dt)
 // scènes 5 et 6 : soir.c
 void couloirEntre(void);void soirEntre(void);void soirJoue_(float dt);void soirCamera(Camera*c);void soirOmbres(void(*ombre)(float,float,float));void soirLueurs(void);void soirDessine(void);void soirAmbiance(float dt);
 void soirHaut(void);void soirBas(void);bool soirAction(const char*a);void soirRobot(void);void porteFermee(void);
+// chapitre 1 : chap1.c. Scène 8 « Une place vide » : devant le cabinet (SEUIL) ou rue des Tilleuls (RUE), selon var("choix_helene") ; scène 9 : la suite n'existe pas encore
+void chapEntre(void);void chapReprend(void);void chapMaj(void);void chapHaut(void);void chapFin(void);void chapPoche(Pose*p);
+void rueLendemain(void);bool rueMatin(void);
+void seuilJoue(float dt);void seuilCamera(Camera*c);void seuilOmbres(void(*ombre)(float,float,float));void seuilLueurs(void);void seuilDessine(void);void seuilAmbiance(float dt);void seuilHaut(void);void seuilBas(void);bool seuilAction(const char*a);
+void chapRobot(void);
 // sauvegardes : sauve.c
 typedef struct{bool pleine;int scene,minutes,pronom;}Resume;
 extern int partie;                                   // emplacement en cours, 0 à 2

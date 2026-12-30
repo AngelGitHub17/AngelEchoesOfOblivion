@@ -263,6 +263,7 @@ objet dame 21.70 12.70 1.40 21.70 14.30 La vieille dame
 objet marchande 32.40 7.40 1.40 32.40 5.35 La marchande
 objet mur 19.30 0.80 1.00 19.30 0.00 Le mur
 objet mur 24.00 0.80 1.00 24.00 0.00 Le mur
+objet partir 3.20 7.60 1.60 1.50 7.60 Quitter la rue
 # plan nom x0 x1, caméra x y z, cible x y z, angle
 plan arrivee -1 60 3.20 3.10 9.60 13.00 1.30 4.20 44
 plan mur -1 60 21.50 1.70 10.20 21.50 1.80 0.00 42

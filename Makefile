@@ -10,7 +10,7 @@ CF:=-O2 -Wall -Wno-misleading-indentation -mword-relocations -ffunction-sections
 OBJ:=$(patsubst source/%.c,$(T)/%.o,$(wildcard source/*.c))
 all: $(T)/echoes.3dsx
 # refabrique images, modèles et sons (python3, numpy, pillow)
-donnees: ; python3 outils/appartement.py && python3 outils/rue.py && python3 outils/boulangerie.py && python3 outils/nox.py && python3 outils/sons.py && python3 outils/interface.py && python3 outils/verifie_textes.py
+donnees: ; python3 outils/appartement.py && python3 outils/rue.py && python3 outils/boulangerie.py && python3 outils/nox.py && python3 outils/seuil.py && python3 outils/sons.py && python3 outils/interface.py && python3 outils/verifie_textes.py
 $(T): ; mkdir -p $@
 romfs/scene.shbin: source/scene.v.pica ; picasso -o $@ $<
 romfs/atlas.t3x: gfx/atlas.png ; tex3ds -f rgba8 -z auto -o $@ $<

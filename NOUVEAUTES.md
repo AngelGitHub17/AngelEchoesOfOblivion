@@ -2,6 +2,18 @@
 
 Une partie par version : son texte devient celui de la release.
 
+## 1.1
+Le chapitre 1 commence : « Une place vide ».
+
+- Deux ouvertures différentes, selon ce qu'Angel a répondu à Hélène au téléphone à la fin du prologue
+- Un nouveau lieu, devant le cabinet, à explorer au matin
+- La rue des Tilleuls le lendemain : les voisins ont changé de souvenirs
+- Un premier objet à garder, pour une seule des deux ouvertures
+- Une nouvelle musique et quatre nouvelles notes dans le journal
+- Une partie terminée en 1.0 propose directement le chapitre 1, et les deux ouvertures peuvent se rejouer ensuite
+
+Jeu complet, à installer par-dessus l'ancienne version. Les sauvegardes sont gardées.
+
 ## 1.0
 Le prologue, terminé et réglé.
 
